@@ -1,0 +1,24 @@
+# Data
+pandas
+numpy
+scikit-learn
+langdetect
+
+# Model
+torch
+transformers
+safetensors
+accelerate
+
+# Notebook & util
+jupyter
+ipykernel
+tqdm
+python-dotenv
+
+# Pelabelan LLM (notebook 02)
+google-genai>=2.3.0,<3.0.0
+
+# Grafik
+matplotlib
+seaborn

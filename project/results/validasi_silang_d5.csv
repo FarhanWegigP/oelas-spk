@@ -1,0 +1,6 @@
+rating_d5,aspek,n_rendah,cocok_rendah,n_tinggi,cocok_tinggi,kesesuaian_tinggi,kesesuaian_total
+rating_cleanliness,fasilitas,5,5,328,300,0.9146341463414634,0.9159159159159159
+rating_location,lokasi,1,0,392,392,1.0,0.9974554707379135
+rating_service,pelayanan,5,5,402,388,0.9651741293532339,0.9656019656019657
+rating_value,harga,3,2,383,379,0.9895561357702349,0.9870466321243523
+rating_rooms,kualitas,3,2,324,307,0.9475308641975309,0.944954128440367

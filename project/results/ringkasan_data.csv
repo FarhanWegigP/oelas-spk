@@ -1,0 +1,7 @@
+dataset,domain,source,jumlah_ulasan,jumlah_tempat,bintang_1,bintang_2,bintang_3,bintang_4,bintang_5
+D1,kuliner,google_maps,46131,4988,2657,932,2143,7486,32913
+D2,wisata,google_maps,11542,25,205,172,828,2755,7582
+D3,kampus,google_maps,1193,4,97,20,43,159,874
+D4,produk,tokopedia,5248,1300,1750,557,458,392,2091
+D5,penginapan,tripadvisor,1317,17,4,11,48,163,1091
+D6,laundry,google_maps,418,71,51,2,10,22,333

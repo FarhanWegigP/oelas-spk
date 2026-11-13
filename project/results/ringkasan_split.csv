@@ -1,0 +1,16 @@
+file,domain,jumlah_ulasan,jumlah_tempat,persen_dari_domain,label_manual
+train_A,kampus,683,1,69.9,23
+train_A,kuliner,683,556,69.9,20
+train_A,wisata,636,16,65.1,14
+train_B,kampus,683,1,69.9,23
+train_B,kuliner,683,556,69.9,20
+train_B,penginapan,977,17,100.0,30
+train_B,produk,977,602,100.0,0
+train_B,wisata,636,16,65.1,14
+val,kampus,145,1,14.8,6
+val,kuliner,147,115,15.0,6
+val,wisata,166,4,17.0,7
+test_maps,kampus,149,2,15.3,1
+test_maps,kuliner,147,120,15.0,4
+test_maps,wisata,175,5,17.9,9
+test_laundry,laundry,388,70,100.0,30

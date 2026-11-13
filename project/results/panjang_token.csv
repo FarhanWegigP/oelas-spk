@@ -1,0 +1,4 @@
+data,median,persentil_95,persentil_99,persen_terpotong
+train_A,21.0,111.0,209.99,3.7
+train_B,26.0,105.25,201.0,3.2
+val,28.0,132.29999999999995,188.73000000000008,5.7
