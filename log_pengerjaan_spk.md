@@ -32,3 +32,14 @@ Catatan repo: index git sudah berisi ±63.000 penghapusan ter-stage (`.venv/`, `
   - Aksi tanpa `judul` atau `masalah` dibuang dan dicatat.
   - Fungsi pemanggil LLM dibuat umum (`_jalankan`) supaya dipakai juga oleh rencana rinci di Tahap 5. Kunci cache = hash nama tugas + isi masukan (isi masukan sudah memuat nama tempat dan periode).
 - Pertanyaan/masalah: tidak ada.
+
+## Tahap 4 selesai
+- File diubah/dibuat/dihapus: `web/backend/spk.py` (baru: AHP dua tingkat, TOPSIS, EWM, sensitivitas, baseline), `web/backend/test_spk.py` (baru).
+- Tes: 76 lulus, 0 gagal.
+- Keputusan kecil yang saya ambil:
+  - `scipy` tidak terpasang di `.venv-web`, jadi Spearman ditulis sendiri sebagai korelasi Pearson antar-peringkat (benar juga untuk peringkat seri seperti baseline).
+  - Nilai perbandingan AHP harus skala Saaty (1/9–9); nilai dari frontend diterima dengan toleransi pembulatan 0,1% (mis. 0,3333 = 1/3). Nilai lain → error (jadi 422 di API).
+  - Seri id dipecah dengan urutan alami (A2 sebelum A10).
+  - "Aksi paling bergeser" dilengkapi kriteria dengan kontribusi terbesar sebagai penjelas (`pendorong`), dan ditambah daftar aspek yang aksinya terpisah peringkat di TOPSIS (`aspek_terpisah`).
+  - EWM: kalau semua kolom konstan, bobot dibuat rata (kasus tepi, tidak disebut di prompt).
+- Pertanyaan/masalah: **satu angka di 6.7 tidak sama kalau aturan seri dipakai.** Di skenario S2 (Seimbang), S(A6) = 0,7105 dan S(A4) = 0,7098, selisih 0,0007 < 0,001, C5 keduanya 1, jadi aturan seri (6.3 langkah 6) memecahnya dengan id: A4 peringkat 3, A6 peringkat 4. Hasilnya Spearman S2 vs S1 = **0,770**, bukan 0,758. Angka 0,758 di spesifikasi dihitung dari skor mentah tanpa aturan seri. Saya **tidak** mengubah angka harapan: `test_spk.py` mengecek bahwa dengan toleransi seri 0 semua angka 6.7 (termasuk 0,758 dan tabel S2) keluar persis, dan dengan aturan seri S2 = 0,770. Angka lain (bobot, CR, skor S, EWM, S4, S5, baseline 0,591, perturbasi 12/12, rekomendasi kuat A2 + A8) sama di kedua cara. Perlu diputuskan: pertahankan aturan seri (perlu perbarui tabel contoh di spesifikasi) atau pakai skor mentah untuk skenario sensitivitas.
