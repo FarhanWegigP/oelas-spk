@@ -3,7 +3,8 @@
 # Pakai (dari folder project\web):
 #   .\jalankan.ps1            -> backend :8001 + frontend :3001 (build frontend hanya kalau belum ada)
 #   .\jalankan.ps1 -Build     -> build ulang frontend dulu (wajib setelah kode frontend diubah)
-#   .\jalankan.ps1 -Publik    -> sekalian buka link publik lewat Tailscale Funnel (https port 8443)
+#   .\jalankan.ps1 -Publik    -> sekalian buka backend ke internet lewat Tailscale Funnel (https port 8443),
+#                               dipakai frontend Vercel spk.oelas.my.id sebagai BACKEND_URL
 #   .\jalankan.ps1 -PortBackend 8000 -PortFrontend 3000   -> pakai port lain
 #
 # Port bawaan 8001/3001 sengaja berbeda dari Oelas lama (8000/3000), supaya keduanya bisa
@@ -64,11 +65,12 @@ if (Port-Dipakai $PortFrontend) {
     else { Write-Host "Frontend dibuka di jendela baru." }
 }
 
-# 3. Link publik (opsional). Port https 8443 supaya tidak menimpa Funnel Oelas lama di 443.
+# 3. Backend publik (opsional) untuk frontend di Vercel (spk.oelas.my.id).
+#    Port https 8443 supaya tidak menimpa Funnel Oelas lama di 443.
 if ($Publik) {
     $tailscale = "C:\Program Files\Tailscale\tailscale.exe"
     if (Test-Path $tailscale) {
-        & $tailscale funnel --bg --https=8443 $PortFrontend
+        & $tailscale funnel --bg --https=8443 $PortBackend
     } else {
         Write-Host "Tailscale tidak ditemukan; link publik tidak dibuka."
     }

@@ -48,6 +48,25 @@ Dari folder `project\web`:
 
 Buka http://localhost:3001. Port 8001/3001 sengaja beda dari Oelas lama (8000/3000) supaya keduanya bisa jalan bersamaan; ganti dengan `-PortBackend` / `-PortFrontend`. Frontend memanggil `/api/...` di domain yang sama; `app/api/[...path]/route.ts` meneruskannya ke `BACKEND_URL` (diisi `jalankan.ps1`).
 
+## Publik: spk.oelas.my.id
+
+Oelas lama tetap di `oelas.my.id` (project Vercel `oelas`, backend port 8000 lewat ngrok). Oelas SPK terpisah:
+
+| Bagian | Isi |
+|---|---|
+| Frontend | project Vercel `oelas-spk` → `https://oelas-spk.vercel.app` dan `https://spk.oelas.my.id` |
+| Backend | laptop port 8001, dibuka Tailscale Funnel di `https://desktop-hi45see.tail77bb0c.ts.net:8443` (`.\jalankan.ps1 -Publik`) |
+| `BACKEND_URL` (Vercel, production) | `https://desktop-hi45see.tail77bb0c.ts.net:8443` |
+| DNS (Sumopod, zona `oelas.my.id`) | `CNAME spk → 165c2443947aaa3e.vercel-dns-017.com` |
+
+Deploy ulang frontend SPK setelah kode frontend berubah (dari `project\web\frontend`). Folder `.vercel` di sini masih menunjuk project lama `oelas`, jadi project tujuan **wajib** ditentukan lewat variabel lingkungan supaya `oelas.my.id` tidak tertimpa:
+
+```powershell
+$env:VERCEL_ORG_ID = (Get-Content .vercel\project.json | ConvertFrom-Json).orgId
+$env:VERCEL_PROJECT_ID = "prj_hG34uawBIkrkPxZBpmLLDN7Rh8de"   # oelas-spk
+npx vercel deploy --prod --yes
+```
+
 ## Tes
 
 ```powershell
