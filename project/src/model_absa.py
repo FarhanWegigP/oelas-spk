@@ -73,3 +73,29 @@ def prediksi(model, tokenizer, daftar_teks, max_len=128, batch_size=64):
             for baris in logits.argmax(dim=-1).cpu().tolist():
                 hasil.append([KELAS[k] for k in baris])
     return hasil
+
+
+def prediksi_proba(model, tokenizer, daftar_teks, max_len=128, batch_size=64):
+    """Seperti prediksi(), tapi ikut mengembalikan probabilitas softmax per aspek.
+
+    Hasil: list dict, satu per teks:
+        {aspek: {"label": kelas_argmax, "proba": {kelas: float}}}
+    Urutan aspek = ASPEK, urutan kelas = KELAS. Label = argmax logits (sama dengan prediksi()).
+    """
+    device = next(model.parameters()).device
+    model.eval()
+    hasil = []
+    with torch.no_grad():
+        for mulai in range(0, len(daftar_teks), batch_size):
+            teks = [str(t) for t in daftar_teks[mulai:mulai + batch_size]]
+            token = tokenizer(teks, padding=True, truncation=True, max_length=max_len, return_tensors="pt")
+            logits = model(token["input_ids"].to(device), token["attention_mask"].to(device))
+            label = logits.argmax(dim=-1).cpu().tolist()
+            proba = torch.softmax(logits, dim=-1).cpu().tolist()
+            for lab_baris, p_baris in zip(label, proba):
+                hasil.append({
+                    a: {"label": KELAS[lab_baris[i]],
+                        "proba": {k: float(p_baris[i][j]) for j, k in enumerate(KELAS)}}
+                    for i, a in enumerate(ASPEK)
+                })
+    return hasil
