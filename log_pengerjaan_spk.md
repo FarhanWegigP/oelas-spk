@@ -75,3 +75,31 @@ Catatan repo: index git sudah berisi ±63.000 penghapusan ter-stage (`.venv/`, `
   - Kandidat aksi gagal disusun → layar penilaian hanya menampilkan sentimen dan keluhan per aspek, tanpa urutan (sesuai prompt), walaupun pemilik sebenarnya bisa menambah aksi sendiri.
   - Navbar "Contoh hasil" dan gambar `contoh-hasil.webp` dipertahankan dengan TODO; keterangan gambar diberi "pada tampilan versi sebelumnya".
 - Pertanyaan/masalah: tampilan belum dicek di browser pada tahap ini; dicek saat uji alur nyata setelah Tahap 7.
+
+## Tahap 7 selesai
+- File diubah/dibuat/dihapus: `catatan_sistem_spk.md` (baru, root repo), `project/web/README.md` (diperbarui), `web/backend/evaluasi_spk.py` (baru), `web/backend/test_evaluasi_spk.py` (baru), `project/web/jalankan.ps1` (port bisa diatur, bawaan 8001/3001).
+- Tes: 103 lulus, 0 gagal. `npm run build` berhasil (Tahap 6).
+- Keputusan kecil yang saya ambil:
+  - Penyimpanan evaluasi (`SIMPAN_HASIL_EVAL=1`) menulis ulang `results/spk/<nama_tempat>.json` setiap analisis selesai dan setiap peringkat valid dihitung, jadi file berisi isian pemilik yang terakhir.
+  - `evaluasi_spk.py`: file tanpa peringkat pemilik dihitung dengan nilai awal LLM + preset `kejar_rating`, dicatat di kolom `sumber_penilaian`. "% aksi lolos validasi kutipan" dihitung dari jawaban LLM yang diterima saja (jawaban yang ditolak seluruhnya karena angka asing tidak ikut).
+  - `jalankan.ps1` dulu memakai 8000/3000 dan **melewati** backend kalau port sudah terpakai. Karena Oelas lama (`D:\Lomba UIN`) sedang jalan di 8000/3000, frontend SPK bisa diam-diam tersambung ke backend lama. Bawaan diganti ke 8001/3001, `BACKEND_URL` diisi otomatis, dan Funnel memakai https 8443 supaya tidak menimpa link Oelas lama.
+- Pertanyaan/masalah: uji alur nyata belum berhasil, lihat ringkasan akhir.
+
+## Ringkasan akhir
+
+Checklist bagian 10:
+- [x] Semua tes lulus: 103 (`test_proba`, `test_kriteria`, `test_pipeline`, `test_llm`, `test_spk`, `test_api`, `test_evaluasi_spk`, `test_tanggal`).
+- [~] `test_spk.py` mereproduksi semua angka 6.7 **kalau aturan seri dimatikan**. Dengan aturan seri (6.3 langkah 6) Spearman S2 = 0,770, bukan 0,758 (lihat Tahap 4). Perlu keputusan.
+- [ ] Satu analisis nyata sampai rencana rinci: **belum**. Backend dan frontend uji (port 8010/3010) jalan, scraper siap (Chrome + sesi login ada, kunci Groq/Gemini ada), tetapi link uji `https://www.google.com/maps/place/Warung+Kopi+Klotok/` ditolak scraper ("Halaman tempat tidak ditemukan"), karena bukan link satu tempat. Perlu link dari tombol Bagikan Google Maps.
+- [x] Mode demo, salin-tempel, dan periode 1 bulan tidak bisa diakses dari UI maupun API (dites di `test_api.py`).
+- [x] Tidak ada perubahan di `data/`, `models/`, `notebooks/`; di `src/` hanya penambahan `prediksi_proba` dan `predict_proba`.
+- [x] `catatan_sistem_spk.md` dan README diperbarui.
+- [x] `npm run build` berhasil.
+
+Hal yang perlu dicek manual:
+1. Jalankan satu analisis nyata dengan link Bagikan (`maps.app.goo.gl/...`) dan lihat tampilan layar penilaian + hasil di browser (belum saya lihat dengan data nyata).
+2. Keputusan aturan seri vs angka contoh spesifikasi (Tahap 4).
+3. Sumber nilai awal preset Level 2a/2b (masih "nilai sementara").
+4. `public/contoh-hasil.webp` masih gambar Oelas lama (TODO).
+5. `evaluasi_rekomendasi.py` (Oelas lama) tidak jalan di branch `spk`.
+6. Commit pertama repo (`first init`) memuat `project/.env`. Branch ini tidak menyentuhnya, tetapi kunci di dalamnya sebaiknya diganti kalau repo pernah/akan di-push.

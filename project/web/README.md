@@ -1,13 +1,13 @@
-# Web Oelas ("Dari Ulasan ke Aksi")
+# Web Oelas SPK
 
-Link Google Maps → ulasan → label per aspek (IndoBERT) → ringkasan → rencana aksi (LLM) → dashboard.
+Link Google Maps → ulasan → label per aspek (IndoBERT) → keluhan per aspek (C1–C4) → pilihan aksi (LLM) → penilaian pemilik (biaya, tenaga, fokus usaha) → urutan aksi (AHP–TOPSIS) → rencana rinci 3 aksi teratas (LLM).
 
-Catatan lengkap (tech stack, pipeline, sistem rekomendasi, desain, keterbatasan): `catatan_sistem_web.md` di root repo.
+Catatan lengkap: `catatan_sistem_spk.md` di root repo (alur, rumus, AHP, TOPSIS, sensitivitas, API, aturan LLM, keterbatasan). Scraper, saringan, desain, dan cara menjalankan Oelas lama ada di `catatan_sistem_web.md`.
 
-- `backend/`: FastAPI (Python): scraper, pipeline, LLM, API.
+- `backend/`: FastAPI (Python): scraper, pipeline, kriteria, LLM, modul SPK (`spk.py`), API.
 - `frontend/`: Next.js + Tailwind + shadcn/ui.
 
-Model dan `src/` tidak diubah. Backend mengimpor `project/src/predict.py` apa adanya.
+Model tidak dilatih ulang. Backend mengimpor `project/src/predict.py` (`predict` dan `predict_proba`).
 
 ## Pasang (sekali saja)
 
@@ -33,6 +33,7 @@ GEMINI_API_KEY=...      # cadangan
 # LLM_PROVIDER=groq     # groq (default) atau gemini
 # GROQ_MODEL=openai/gpt-oss-120b
 # GEMINI_MODEL=gemini-4-argon
+# SIMPAN_HASIL_EVAL=1   # simpan hasil analisis + peringkat ke results/spk/ untuk evaluasi_spk.py
 ```
 
 ## Menjalankan
@@ -40,14 +41,12 @@ GEMINI_API_KEY=...      # cadangan
 Dari folder `project\web`:
 
 ```powershell
-.\jalankan.ps1            # backend + frontend, masing-masing di jendela PowerShell sendiri
+.\jalankan.ps1            # backend :8001 + frontend :3001, masing-masing di jendela PowerShell sendiri
 .\jalankan.ps1 -Build     # build ulang frontend dulu (wajib setelah kode frontend diubah)
-.\jalankan.ps1 -Publik    # sekalian buka link publik lewat Tailscale Funnel
+.\jalankan.ps1 -Publik    # sekalian buka link publik lewat Tailscale Funnel (https port 8443)
 ```
 
-Kalau skrip ditolak: `powershell -ExecutionPolicy Bypass -File .\jalankan.ps1`. Buka http://localhost:3000. Backend memuat model sekali saat startup (beberapa detik). Menghentikan: tutup kedua jendela.
-
-Frontend memanggil `/api/...` di domain yang sama; Next meneruskannya ke `127.0.0.1:8000` (`next.config.ts`).
+Buka http://localhost:3001. Port 8001/3001 sengaja beda dari Oelas lama (8000/3000) supaya keduanya bisa jalan bersamaan; ganti dengan `-PortBackend` / `-PortFrontend`. Frontend memanggil `/api/...` di domain yang sama; `app/api/[...path]/route.ts` meneruskannya ke `BACKEND_URL` (diisi `jalankan.ps1`).
 
 ## Tes
 
@@ -56,35 +55,40 @@ Frontend memanggil `/api/...` di domain yang sama; Next meneruskannya ke `127.0.
 ..\..\.venv-web\Scripts\python -m pytest -q
 ```
 
-Scraper bisa dijalankan sendiri:
+`test_spk.py` mereproduksi contoh perhitungan di spesifikasi (Warung Kopi X).
+
+## Evaluasi
 
 ```powershell
-..\..\.venv-web\Scripts\python scraper.py "<link maps>" --periode 3 --out tmp\hasil.json --headful
+# SIMPAN_HASIL_EVAL=1 di project/.env, jalankan beberapa analisis di web, lalu dari project\web\backend:
+..\..\.venv-web\Scripts\python evaluasi_spk.py    # -> project/results/spk/ringkasan_evaluasi.csv
 ```
 
 ## API
 
 | Endpoint | Isi |
 |---|---|
-| `POST /api/analisis` `{url, periode_bulan: 1\|3\|6\|12\|null}` | mulai job scraping → `{job_id}`; `null` = semua ulasan (maks. 1.000) |
-| `POST /api/tempel` | mulai job dari ulasan yang disalin pengguna (tab-nya sedang disembunyikan) |
+| `POST /api/analisis` `{url, periode_bulan: 3\|6\|12\|null}` | mulai job analisis → `{job_id}`; `null` = semua ulasan (maks. 1.000); periode lain → 422 |
+| `GET /api/job/{job_id}` | `{status, progres, hasil, error}`; di-polling tiap 2 detik (job analisis dan job rencana) |
+| `POST /api/peringkat` | sinkron (< 1 detik): `{job_id, aksi: [{id, c5, c6}], aksi_tambahan: [{judul, aspek, c5, c6}], dihapus: [id], bobot: {preset} \| {level1, level2a[6], level2b}}` → bobot, CR, peringkat TOPSIS, sensitivitas S1–S5 + perturbasi, baseline, rekomendasi kuat. CR > 0,1 → 200 dengan `valid: false` |
+| `POST /api/rencana` `{job_id, aksi_teratas: [id]}` | mulai job rencana rinci (maks. 3 aksi) → `{job_id}` |
 | `GET /api/chrome` | scraping otomatis siap atau tidak |
-| `POST /api/demo` `{tempat}` | mulai job dari tempat contoh → `{job_id}` |
-| `GET /api/job/{job_id}` | `{status, progres, hasil, error}`; di-polling tiap 2 detik |
-| `GET /api/demo/tempat` | daftar tempat contoh |
-| `GET /api/info-model` | angka evaluasi model (tidak dipakai web lagi) |
+| `GET /api/sehat` | cek hidup + ada/tidaknya API key |
 
-Status job: `antre → scraping → menyaring → melabeli → rekomendasi → selesai | gagal`.
+Status job analisis: `antre → scraping → menyaring → melabeli → menghitung_kriteria → menyusun_aksi → menunggu_penilaian | gagal`.
+Status job rencana: `antre → merinci → selesai | gagal`.
+
+**Dihapus dari Oelas lama:** periode 1 bulan, mode Tempat contoh (`/api/demo`, `/api/demo/tempat`, `demo.py`, `public/contoh/`), mode Salin dari Maps (`/api/tempel`, `PanelTempel.tsx`), dan `/api/info-model`.
 
 ## Aturan yang dijaga kode
 
 - Scraper hanya membaca teks ulasan, rating, dan tanggal. Nama, foto, dan profil pengulas tidak dibaca.
-- Semua angka (proporsi, skor prioritas, rating) dihitung kode dari keluaran model.
-- Keluaran LLM divalidasi: aspek harus valid dan cukup data, kutipan harus ada di input, angka di ringkasan/masalah/kekuatan harus berasal dari input. Urutan aksi diatur ulang mengikuti prioritas dari kode.
-- Aspek dengan `disebut < 5` → "data belum cukup". Kurang dari 10 ulasan lolos saringan → peringatan.
-- Saringan sebelum model: kosong, < 3 kata, duplikat, bukan bahasa Indonesia (aturan sama dengan notebook 01: yang dibuang hanya yang terdeteksi bahasa Inggris). Teks tidak dinormalisasi.
+- Semua angka (proporsi, C1–C4, bobot, skor, peringkat) dihitung kode dari keluaran model dan isian pemilik.
+- LLM hanya menulis teks: kandidat aksi (tepat 2 per aspek cukup data) dan rencana rinci. Keluarannya divalidasi (aspek, kutipan, angka, jumlah aksi, nilai C5/C6, nominal uang). **LLM tidak menentukan urutan aksi.**
+- Aspek dengan `disebut < 5` → "data belum cukup", tanpa aksi. Kurang dari 10 ulasan lolos saringan → peringatan. Kurang dari 3 aksi → peringkat tidak dihitung.
 
 ## Masalah yang diketahui
 
-- **Scraping Google Maps butuh login.** Sesi Google admin disimpan di profil Chrome `backend/tmp/chrome-login/` (login sekali: `python scraper.py --login`, cek: `--cek-login`). Scraper membuka jendela Chrome biasa di server dan tidak mencoba melewati deteksi bot. Kalau sesi habis, web menyarankan tab "Tempat contoh".
-- Mode demo memakai `data/interim/d1_kuliner.csv` yang tidak punya tanggal, jadi filter periode tidak berlaku di mode demo.
+- **Scraping Google Maps butuh login.** Sesi Google admin disimpan di profil Chrome `backend/tmp/chrome-login/` (login sekali: `python scraper.py --login`, cek: `--cek-login`). Scraper membuka jendela Chrome biasa di server dan tidak mencoba melewati deteksi bot.
+- `public/contoh-hasil.webp` di halaman awal masih tangkapan layar Oelas lama (ada TODO di `FormMasukan.tsx`).
+- `backend/evaluasi_rekomendasi.py` milik Oelas lama dan butuh `/api/demo`; hanya jalan di branch `main`.

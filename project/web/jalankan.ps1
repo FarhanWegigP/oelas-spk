@@ -1,16 +1,22 @@
-# Menjalankan web Oelas di komputer ini (backend + frontend), masing-masing di jendela PowerShell sendiri.
+# Menjalankan web Oelas SPK di komputer ini (backend + frontend), masing-masing di jendela PowerShell sendiri.
 #
 # Pakai (dari folder project\web):
-#   .\jalankan.ps1            -> jalankan backend + frontend (build frontend hanya kalau belum ada)
+#   .\jalankan.ps1            -> backend :8001 + frontend :3001 (build frontend hanya kalau belum ada)
 #   .\jalankan.ps1 -Build     -> build ulang frontend dulu (wajib setelah kode frontend diubah)
-#   .\jalankan.ps1 -Publik    -> sekalian buka link publik lewat Tailscale Funnel
+#   .\jalankan.ps1 -Publik    -> sekalian buka link publik lewat Tailscale Funnel (https port 8443)
+#   .\jalankan.ps1 -PortBackend 8000 -PortFrontend 3000   -> pakai port lain
+#
+# Port bawaan 8001/3001 sengaja berbeda dari Oelas lama (8000/3000), supaya keduanya bisa
+# berjalan bersamaan dan frontend SPK tidak tersambung ke backend Oelas lama.
 #
 # Menghentikan: tutup kedua jendela (atau tekan Ctrl+C di masing-masing).
-# Mematikan link publik: & "C:\Program Files\Tailscale\tailscale.exe" funnel --https=443 off
+# Mematikan link publik: & "C:\Program Files\Tailscale\tailscale.exe" funnel --https=8443 off
 
 param(
     [switch]$Build,
-    [switch]$Publik
+    [switch]$Publik,
+    [int]$PortBackend = 8001,
+    [int]$PortFrontend = 3001
 )
 
 $ErrorActionPreference = "Stop"
@@ -30,42 +36,43 @@ function Port-Dipakai($port) {
     return [bool](Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue)
 }
 
-# 1. Backend (FastAPI + model IndoBERT), port 8000
-if (Port-Dipakai 8000) {
-    Write-Host "Backend sudah berjalan di port 8000, dilewati."
+# 1. Backend (FastAPI + model IndoBERT)
+if (Port-Dipakai $PortBackend) {
+    Write-Host "Port $PortBackend sudah dipakai, backend dilewati. Pastikan itu backend Oelas SPK, bukan Oelas lama."
 } else {
-    $perintah = "`$host.UI.RawUI.WindowTitle = 'Oelas - backend :8000'; " +
+    $perintah = "`$host.UI.RawUI.WindowTitle = 'Oelas SPK - backend :$PortBackend'; " +
                 "Set-Location '$backend'; " +
-                "& '$python' -m uvicorn main:app --host 127.0.0.1 --port 8000"
+                "& '$python' -m uvicorn main:app --host 127.0.0.1 --port $PortBackend"
     Start-Process powershell -ArgumentList "-NoExit", "-Command", $perintah
     Write-Host "Backend dibuka di jendela baru (memuat model beberapa detik)."
 }
 
-# 2. Frontend (Next.js mode produksi), port 3000
-if (Port-Dipakai 3000) {
-    Write-Host "Frontend sudah berjalan di port 3000, dilewati. Tutup jendelanya dulu kalau mau build ulang."
+# 2. Frontend (Next.js mode produksi); /api/... diteruskan ke BACKEND_URL (app/api/[...path]/route.ts)
+if (Port-Dipakai $PortFrontend) {
+    Write-Host "Port $PortFrontend sudah dipakai, frontend dilewati. Tutup jendelanya dulu kalau mau build ulang."
 } else {
     $perluBuild = $Build -or -not (Test-Path (Join-Path $frontend ".next\BUILD_ID"))
     $langkahBuild = if ($perluBuild) { "& '$npm' run build; if (-not `$?) { Write-Host 'Build gagal.'; return }; " } else { "" }
-    $perintah = "`$host.UI.RawUI.WindowTitle = 'Oelas - frontend :3000'; " +
+    $perintah = "`$host.UI.RawUI.WindowTitle = 'Oelas SPK - frontend :$PortFrontend'; " +
                 "`$env:Path = '$nodeDir;' + `$env:Path; " +
+                "`$env:BACKEND_URL = 'http://127.0.0.1:$PortBackend'; " +
                 "Set-Location '$frontend'; " +
                 $langkahBuild +
-                "& '$npm' run start -- -p 3000"
+                "& '$npm' run start -- -p $PortFrontend"
     Start-Process powershell -ArgumentList "-NoExit", "-Command", $perintah
     if ($perluBuild) { Write-Host "Frontend dibuka di jendela baru (build dulu, sekitar 1 menit)." }
     else { Write-Host "Frontend dibuka di jendela baru." }
 }
 
-# 3. Link publik (opsional)
+# 3. Link publik (opsional). Port https 8443 supaya tidak menimpa Funnel Oelas lama di 443.
 if ($Publik) {
     $tailscale = "C:\Program Files\Tailscale\tailscale.exe"
     if (Test-Path $tailscale) {
-        & $tailscale funnel --bg 3000
+        & $tailscale funnel --bg --https=8443 $PortFrontend
     } else {
         Write-Host "Tailscale tidak ditemukan; link publik tidak dibuka."
     }
 }
 
 Write-Host ""
-Write-Host "Buka http://localhost:3000 setelah jendela frontend menulis 'Ready'."
+Write-Host "Buka http://localhost:$PortFrontend setelah jendela frontend menulis 'Ready'."
