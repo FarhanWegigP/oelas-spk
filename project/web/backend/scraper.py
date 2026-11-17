@@ -425,7 +425,7 @@ def scrape(url, periode_bulan, headful=False):
 def main():
     parser = argparse.ArgumentParser(description="Ambil ulasan Google Maps untuk satu tempat.")
     parser.add_argument("url", nargs="?")
-    parser.add_argument("--periode", type=int, choices=[0, 1, 3, 6, 12], default=3,
+    parser.add_argument("--periode", type=int, choices=[0, 3, 6, 12], default=3,
                         help="bulan terakhir; 0 = semua ulasan (tetap maksimal 1.000 terbaru)")
     parser.add_argument("--out", help="file JSON keluaran")
     parser.add_argument("--headful", action="store_true", help="tampilkan jendela browser (debug)")

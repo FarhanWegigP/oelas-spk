@@ -1,52 +1,27 @@
-from pipeline import pilih_contoh_negatif
+"""Tes saringan dan baseline (skor prioritas Oelas lama). Tes kutipan ada di test_kriteria.py."""
 
-ASPEK_LAIN = {"kualitas": "none", "harga": "none", "fasilitas": "none", "lokasi": "none"}
-
-
-def _data(baris):
-    """baris: list (teks, rating, label_pelayanan)"""
-    ulasan = [{"teks": t, "rating": r} for t, r, _ in baris]
-    label = [{**ASPEK_LAIN, "pelayanan": lab} for _, _, lab in baris]
-    return ulasan, label
+from pipeline import hitung_baseline, saring
 
 
-def test_rating_rendah_didahulukan():
-    ulasan, label = _data([
-        ("enak tapi pelayanannya agak lama sedikit", 5, "negatif"),
-        ("kasirnya jutek dan membentak pembeli tadi", 1, "negatif"),
-        ("pelayan lupa pesanan kami dua kali", 2, "negatif"),
+def test_saring():
+    lolos, dibuang = saring([
+        {"teks": ""},
+        {"teks": "enak"},
+        {"teks": "makanannya enak sekali dan murah"},
+        {"teks": "makanannya enak sekali dan murah"},
     ])
-    assert pilih_contoh_negatif(ulasan, label, "pelayanan", k=2) == [
-        "kasirnya jutek dan membentak pembeli tadi", "pelayan lupa pesanan kami dua kali"]
+    assert [u["teks"] for u in lolos] == ["makanannya enak sekali dan murah"]
+    assert dibuang["kosong"] == 1 and dibuang["kurang_3_kata"] == 1 and dibuang["duplikat"] == 1
 
 
-def test_hanya_negatif_dan_buang_yang_terlalu_pendek():
-    ulasan, label = _data([
-        ("pelayanan kurang", 1, "negatif"),
-        ("pelayanannya ramah sekali dan cepat", 5, "positif"),
-        ("nunggu pesanan hampir satu jam lamanya", 3, "negatif"),
-    ])
-    assert pilih_contoh_negatif(ulasan, label, "pelayanan") == ["nunggu pesanan hampir satu jam lamanya"]
-
-
-def test_semua_pendek_tetap_dipakai():
-    ulasan, label = _data([("pelayanan kurang", 1, "negatif")])
-    assert pilih_contoh_negatif(ulasan, label, "pelayanan") == ["pelayanan kurang"]
-
-
-def test_kembar_dilewati_kalau_ada_alternatif():
-    ulasan, label = _data([
-        ("nunggu pesanan satu jam lebih lama sekali", 1, "negatif"),
-        ("nunggu pesanan satu jam lebih lama sekali kecewa", 1, "negatif"),
-        ("kasirnya jutek waktu ditanya soal menu", 2, "negatif"),
-    ])
-    hasil = pilih_contoh_negatif(ulasan, label, "pelayanan", k=2)
-    assert hasil == ["nunggu pesanan satu jam lebih lama sekali kecewa", "kasirnya jutek waktu ditanya soal menu"]
-
-
-def test_kembar_tetap_mengisi_slot_sisa():
-    ulasan, label = _data([
-        ("nunggu pesanan satu jam lebih lama sekali", 1, "negatif"),
-        ("nunggu pesanan satu jam lebih lama sekali kecewa", 1, "negatif"),
-    ])
-    assert len(pilih_contoh_negatif(ulasan, label, "pelayanan", k=5)) == 2
+def test_baseline_skor_n_dan_aspek_kurang_data_dilewati():
+    kriteria = {
+        "kualitas": {"cukup_data": True, "M": 150, "N": 15},
+        "harga": {"cukup_data": True, "M": 40, "N": 8},
+        "pelayanan": {"cukup_data": True, "M": 80, "N": 32},
+        "fasilitas": {"cukup_data": False, "M": 3, "N": 3},
+        "lokasi": {"cukup_data": True, "M": 30, "N": 8},
+    }
+    hasil = hitung_baseline(kriteria)
+    assert [(d["urutan"], d["aspek"], d["skor"]) for d in hasil] == [
+        (1, "pelayanan", 32), (2, "kualitas", 15), (3, "harga", 8), (4, "lokasi", 8)]

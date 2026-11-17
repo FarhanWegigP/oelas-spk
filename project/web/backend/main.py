@@ -62,7 +62,7 @@ app.add_middleware(
 
 class PermintaanAnalisis(BaseModel):
     url: str
-    periode_bulan: Optional[Literal[1, 3, 6, 12]] = None   # None = semua ulasan (maks. 1.000 terbaru)
+    periode_bulan: Optional[Literal[3, 6, 12]] = None   # None = semua ulasan (maks. 1.000 terbaru); 1 ditolak (422)
 
 
 class PermintaanDemo(BaseModel):
@@ -112,7 +112,7 @@ def _selesaikan(job_id, hasil=None, error=None):
 def _proses(job_id, data, sumber, periode_bulan):
     """Bagian yang sama untuk demo dan scraping: pipeline -> LLM -> hasil."""
     lapor = lambda status, **progres: _perbarui(job_id, status, **progres)   # noqa: E731
-    hasil = pipeline.analisis(data["ulasan"], lapor=lapor)
+    hasil = pipeline.analisis(data["ulasan"], periode_bulan=periode_bulan, lapor=lapor)
     hasil.update({
         "tempat": {"nama": data["nama_tempat"], "kategori": data.get("kategori")},
         "sumber": sumber,
