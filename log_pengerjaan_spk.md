@@ -20,3 +20,15 @@ Catatan repo: index git sudah berisi ±63.000 penghapusan ter-stage (`.venv/`, `
   - Kutipan hanya dipilih untuk aspek cukup data (aspek lain tidak dikirim ke LLM). Kunci di ringkasan berganti dari `contoh_negatif` ke `kutipan`.
   - Baseline memakai `N` dari kriteria (= proporsi negatif × disebut, tanpa pembulatan).
 - Pertanyaan/masalah: `llm.py` lama masih membaca `hasil["prioritas"]`, jadi alur web penuh baru jalan lagi setelah Tahap 3 dan 5.
+
+## Tahap 3 selesai
+- File diubah/dibuat/dihapus: `web/backend/llm.py` (diubah), `web/backend/prompt_kandidat_aksi.md` (baru), `web/backend/prompt_rekomendasi.md` (dihapus), `web/backend/test_llm.py` (ditulis ulang untuk skema baru).
+- Tes: 56 lulus, 0 gagal.
+- Keputusan kecil yang saya ambil:
+  - Aspek cukup data tetapi tanpa kutipan negatif (N = 0) tetap dikirim ke LLM (supaya bisa masuk `kekuatan`), tetapi tidak diminta aksi; prompt aturan 3 menyebut ini. Kalau tidak ada satu pun aspek dengan kutipan, LLM tidak dipanggil (`status = data_belum_cukup`).
+  - Persen di masukan dibulatkan ke bilangan bulat (sama dengan Oelas) supaya pengecekan angka tetap ketat.
+  - Urutan aksi setelah validasi = dikelompokkan per aspek mengikuti urutan `ASPEK`, lalu urutan LLM di dalam aspek. Ini hanya pengelompokan, bukan prioritas; id A1, A2, … diberi ulang.
+  - C5/C6 berbentuk float bulat (mis. 3.0) diterima; string, bool, pecahan, dan nilai di luar 1–5 diganti 3 dan dicatat.
+  - Aksi tanpa `judul` atau `masalah` dibuang dan dicatat.
+  - Fungsi pemanggil LLM dibuat umum (`_jalankan`) supaya dipakai juga oleh rencana rinci di Tahap 5. Kunci cache = hash nama tugas + isi masukan (isi masukan sudah memuat nama tempat dan periode).
+- Pertanyaan/masalah: tidak ada.
