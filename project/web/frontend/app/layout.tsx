@@ -12,7 +12,7 @@ const fontUtama = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "Oelas · Dari ulasan ke aksi",
   description:
-    "Ubah ulasan Google Maps usaha Anda menjadi ringkasan per aspek dan rencana aksi.",
+    "Ubah ulasan Google Maps usaha Anda menjadi urutan aksi perbaikan yang sesuai dengan biaya dan tenaga Anda.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

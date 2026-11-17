@@ -57,3 +57,21 @@ Catatan repo: index git sudah berisi ±63.000 penghapusan ter-stage (`.venv/`, `
   - `buat_contoh_offline.py` (pembuat data offline mode Tempat contoh) ikut dihapus sebagai bagian mode demo. `evaluasi_rekomendasi.py` tidak dihapus karena tidak disebut di prompt; skrip ini sekarang tidak bisa jalan di branch `spk` (butuh `/api/demo`), dan sudah diberi catatan.
   - Penyimpanan untuk evaluasi (`SIMPAN_HASIL_EVAL=1`) sekalian dipasang di `main.py`; skrip pembacanya dibuat di Tahap 7.
 - Pertanyaan/masalah: tidak ada.
+
+## Tahap 6 selesai
+- File diubah/dibuat/dihapus:
+  - Diubah: `frontend/components/FormMasukan.tsx` (hanya link + periode 3/6/12/Semua, tanpa tab), `Aplikasi.tsx` (status `menunggu_penilaian` membuka layar penilaian), `StatusProses.tsx` (5 tahap baru), `Hasil.tsx` (wadah state penilaian → hasil, debounce 300 ms, rencana rinci), `lib/api.ts` (tipe dan endpoint baru), `lib/teks.ts` (kalimat awam C1–C4, rentang), `app/layout.tsx` (deskripsi).
+  - Baru: `Penilaian.tsx`, `Peringkat.tsx` (urutan aksi, Seberapa yakin, Dibanding cara lama, Detail perhitungan), `RencanaRinci.tsx`, `PengaturBobot.tsx` (fokus usaha + 8 slider), `PilihanNilai.tsx` (pilihan 1–5 + tooltip rubrik), `DaftarUlasan.tsx` (dipindah apa adanya dari `Hasil.tsx`), `lib/spk.ts` (label awam, preset untuk slider, skala Saaty).
+  - Dihapus: `PanelTempel.tsx`, `lib/salin.ts` (mode Salin dari Maps), `public/contoh/*.json` (data offline mode Tempat contoh).
+- Tes: `tsc --noEmit` bersih, `eslint` bersih, `npm run build` berhasil. Tes backend tetap 102 lulus.
+- Keputusan kecil yang saya ambil:
+  - Fokus usaha dibuat sebagai radio (3 pilihan + keterangan), bukan segmented control, karena saat "Atur sendiri" dipakai tidak ada preset yang aktif.
+  - Slider memakai `<input type="range">` 17 posisi (1/9 … 1 … 9), dengan kalimat awam "X sedikit lebih penting (3×)". Saat CR > 0,1, pasangan yang paling tidak konsisten disorot merah dan tombol "Lihat urutan aksi" nonaktif.
+  - Di layar hasil, kalau perubahan slider membuat penilaian bertentangan, urutan valid terakhir tetap tampil dengan catatan; layar tidak dilempar kembali ke penilaian.
+  - C5/C6 bisa diubah di layar hasil (di bagian lipat "Masalah, bukti, dan isian" tiap aksi), termasuk aksi tambahan. Tombol "Ubah pilihan aksi" kembali ke layar penilaian (hapus/tambah aksi).
+  - Grafik alasan = 6 batang kecil (satu warna aksen) dengan label awam; kontribusi biaya/tenaga diberi label "Biayanya ringan"/"Tenaganya ringan" karena jaraknya dihitung dari nilai terburuk.
+  - Kalimat tren menyebut persen keluhan di paruh awal dan akhir (dihitung dari N1/M1 dan N2/M2), bukan sekadar "makin sering", supaya tidak ada ambang buatan.
+  - Rencana rinci diminta hanya setelah hitungan terbaru selesai (supaya isian di server sama dengan yang tampil); kunci cache di frontend = id + judul 3 aksi teratas.
+  - Kandidat aksi gagal disusun → layar penilaian hanya menampilkan sentimen dan keluhan per aspek, tanpa urutan (sesuai prompt), walaupun pemilik sebenarnya bisa menambah aksi sendiri.
+  - Navbar "Contoh hasil" dan gambar `contoh-hasil.webp` dipertahankan dengan TODO; keterangan gambar diberi "pada tampilan versi sebelumnya".
+- Pertanyaan/masalah: tampilan belum dicek di browser pada tahap ini; dicek saat uji alur nyata setelah Tahap 7.

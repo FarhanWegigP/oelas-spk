@@ -1,32 +1,33 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { ArrowLeft, SearchX, Star, TriangleAlert, X } from "lucide-react";
-import type { Aspek, Hasil as TipeHasil } from "@/lib/api";
-import { ALASAN_BUANG, BERHENTI_KARENA, NAMA_ASPEK, fmt, fmt2, persen } from "@/lib/teks";
-import { cn } from "@/lib/utils";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, Pencil, TriangleAlert } from "lucide-react";
+import {
+  api,
+  type AksiLengkap,
+  type AksiTambahan,
+  type Aspek,
+  type Hasil as TipeHasil,
+  type HasilPeringkat,
+  type HasilRencana,
+  type MasukanBobot,
+} from "@/lib/api";
+import { PRESET_AWAL } from "@/lib/spk";
+import { ALASAN_BUANG, BERHENTI_KARENA, fmt, fmt2, kalimatRentang } from "@/lib/teks";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
 import { Progress } from "@/components/ui/progress";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import RubberSegment from "./RubberSegment";
-import { AngkaMuncul, ChipAspek, GAYA_SENTIMEN, IkonSentimen, Kartu, Kutipan, Lipat, type Sentimen } from "./bagian";
+import DaftarUlasan from "./DaftarUlasan";
 import GrafikAspek from "./GrafikAspek";
+import PengaturBobot, { type StateBobot } from "./PengaturBobot";
+import Penilaian, { KeluhanPerAspek, type NilaiAksi } from "./Penilaian";
+import { DetailPerhitungan, DibandingCaraLama, SeberapaYakin, UrutanAksi } from "./Peringkat";
+import RencanaRinci, { type StateRencana } from "./RencanaRinci";
+import { AngkaMuncul, Kartu, Lipat } from "./bagian";
 
-type SaringKelas = "semua" | Sentimen;
+const JEDA_HITUNG_MS = 300; // debounce /api/peringkat saat pemilik menggeser slider atau mengubah isian
+const JEDA_POLLING_RENCANA = 1500;
 
 /* ---------- ringkasan angka (satu strip) ---------- */
 
@@ -34,6 +35,7 @@ function Ringkas({ hasil }: { hasil: TipeHasil }) {
   const { jumlah, rating, scraping } = hasil;
   const dibuang = Object.entries(jumlah.dibuang).filter(([, n]) => n > 0);
   const maks = Math.max(1, ...Object.values(rating.distribusi));
+  const rentang = kalimatRentang(hasil.rentang);
   return (
     <Card
       aria-label="Ringkasan angka"
@@ -80,478 +82,150 @@ function Ringkas({ hasil }: { hasil: TipeHasil }) {
       <div className="p-5">
         <p className="label-bagian">Pengambilan</p>
         <p className="mt-2 text-base text-muted-foreground">{BERHENTI_KARENA[scraping.berhenti_karena ?? ""] ?? "Tidak tercatat"}</p>
+        {rentang && <p className="mt-1 text-sm text-muted-foreground">{rentang}.</p>}
       </div>
     </Card>
   );
 }
 
-/* ---------- rencana aksi ---------- */
+/* ---------- wadah state: penilaian -> hasil ---------- */
 
-function pisahKekuatan(teks: string): { aspek: Aspek | null; isi: string } {
-  const i = teks.indexOf(":");
-  const kunci = i > 0 ? (teks.slice(0, i).trim().toLowerCase() as Aspek) : null;
-  if (kunci && kunci in NAMA_ASPEK) return { aspek: kunci, isi: teks.slice(i + 1).trim() };
-  return { aspek: null, isi: teks };
-}
+export default function Hasil({ jobId, hasil, onKembali }: { jobId: string; hasil: TipeHasil; onKembali: () => void }) {
+  const kandidat = useMemo(() => hasil.kandidat.isi?.aksi ?? [], [hasil]);
+  const bisaDinilai = hasil.kandidat.status === "ok" && kandidat.length > 0;
 
-function RencanaAksi({ hasil }: { hasil: TipeHasil }) {
-  const r = hasil.rekomendasi;
-  if (r.status !== "ok" || !r.isi) {
-    return (
-      <Kartu judul="Rencana aksi" jeda={80}>
-        <Alert className="border-transparent bg-warn-soft text-warn-ink">
-          <TriangleAlert aria-hidden />
-          <AlertDescription className="text-base text-warn-ink">{r.pesan ?? "Rencana aksi belum bisa disusun saat ini."}</AlertDescription>
-        </Alert>
-      </Kartu>
-    );
-  }
-  return (
-    <Kartu
-      judul="Rencana aksi"
-      keterangan="Langkah perbaikan dari keluhan pelanggan, dimulai dari yang paling perlu ditangani."
-      jeda={80}
-    >
-      <p className="text-base text-muted-foreground">{r.isi.ringkasan}</p>
-
-      {r.isi.aksi.length === 0 ? (
-        <p className="mt-5 text-base text-muted-foreground">Tidak ada keluhan yang cukup kuat untuk dijadikan aksi.</p>
-      ) : (
-        <ol className="mt-5 border-t border-border">
-          {r.isi.aksi.map((a) => (
-            <li key={a.aspek} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 border-b border-border py-4">
-              <Badge className="mt-0.5 size-7 rounded-full bg-foreground p-0 text-sm font-semibold text-background tabular-nums">
-                {a.prioritas}
-              </Badge>
-              <div className="min-w-0">
-                <p className="label-bagian">{NAMA_ASPEK[a.aspek]}</p>
-                <h3 className="mt-1 text-base font-semibold sm:text-lg">{a.aksi}</h3>
-                <p className="mt-1.5 text-base text-muted-foreground">
-                  <span className="font-medium text-foreground">Masalah: </span>
-                  {a.masalah}
-                </p>
-                <Lipat
-                  className="mt-2"
-                  judul={
-                    <>
-                      {a.indikator ? "Bukti & cara cek" : "Bukti ulasan"}
-                      <span className="text-sm font-normal whitespace-nowrap text-muted-foreground tabular-nums">
-                        · {a.dasar_ulasan.length} kutipan
-                      </span>
-                    </>
-                  }
-                >
-                  <div className="flex flex-col gap-4 pt-1 pb-1 pl-6">
-                    {a.indikator && (
-                      <div>
-                        <p className="label-bagian">Cara mengecek perbaikan</p>
-                        <p className="mt-1 text-base text-muted-foreground">{a.indikator}</p>
-                      </div>
-                    )}
-                    <div>
-                      <p className="label-bagian">Dasar dari ulasan</p>
-                      <div className="mt-2 flex flex-col gap-2">
-                        {a.dasar_ulasan.map((k, i) => (
-                          <Kutipan key={i}>{k}</Kutipan>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </Lipat>
-              </div>
-            </li>
-          ))}
-        </ol>
-      )}
-
-      {r.isi.kekuatan.length > 0 && (
-        <div className="mt-5">
-          <h3 className="label-bagian">Yang perlu dipertahankan</h3>
-          <ul className="mt-2 flex flex-col gap-2">
-            {r.isi.kekuatan.map((k, i) => {
-              const { aspek, isi } = pisahKekuatan(k);
-              return (
-                <li key={i} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-base text-muted-foreground">
-                  {aspek ? <ChipAspek aspek={aspek} kelas="positif" /> : <IkonSentimen kelas="positif" className="text-pos-ink" />}
-                  <span className="min-w-0 flex-1">{isi}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
-    </Kartu>
+  const [layar, setLayar] = useState<"penilaian" | "hasil">("penilaian");
+  const [nilai, setNilai] = useState<NilaiAksi>(() =>
+    Object.fromEntries(kandidat.map((a) => [a.id, { c5: a.c5_awal, c6: a.c6_awal }])),
   );
-}
+  const [dihapus, setDihapus] = useState<string[]>([]);
+  const [tambahan, setTambahan] = useState<AksiTambahan[]>([]);
+  const [bobot, setBobot] = useState<StateBobot>({ preset: PRESET_AWAL, atur: null });
 
-/* ---------- urutan prioritas (Table shadcn) ---------- */
+  const [peringkat, setPeringkat] = useState<HasilPeringkat | null>(null);
+  // Urutan valid terakhir: kalau penilaian sementara bertentangan (CR > 0,1), layar hasil tetap
+  // menampilkan urutan sebelumnya sampai pemilik memperbaikinya.
+  const [valid, setValid] = useState<Extract<HasilPeringkat, { valid: true }> | null>(null);
+  const [errorPeringkat, setErrorPeringkat] = useState<string | null>(null);
+  const [kunciTerjawab, setKunciTerjawab] = useState<string | null>(null);
+  const [rencana, setRencana] = useState<Record<string, StateRencana>>({});
+  const [aspekAktif, setAspekAktif] = useState<Aspek | null>(null);
 
-function TabelPrioritas({ hasil }: { hasil: TipeHasil }) {
-  const maks = Math.max(0.0001, ...hasil.prioritas.map((p) => p.skor));
-  return (
-    <Kartu
-      label="Urutan prioritas"
-      keterangan="Aspek dengan keluhan terbanyak ada di urutan teratas."
-      jeda={120}
-    >
-      {hasil.prioritas.length === 0 ? (
-        <p className="text-base text-muted-foreground">Belum ada aspek dengan data yang cukup.</p>
-      ) : (
-        <Table className="text-base tabular-nums">
-          <TableHeader>
-            <TableRow className="hover:bg-transparent">
-              <TableHead className="h-8 pl-0 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Aspek</TableHead>
-              <TableHead className="h-8 text-right text-xs font-semibold tracking-wide text-muted-foreground uppercase">Negatif</TableHead>
-              <TableHead className="h-8 pr-0 text-right text-xs font-semibold tracking-wide text-muted-foreground uppercase">Keluhan</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {hasil.prioritas.map((p) => (
-              <TableRow key={p.aspek}>
-                <TableCell className="py-2.5 pl-0 whitespace-normal">
-                  <span className="flex items-baseline gap-2.5">
-                    <span className="w-3 text-sm font-semibold text-muted-foreground">{p.urutan}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-medium">{NAMA_ASPEK[p.aspek]}</span>
-                      <Progress
-                        value={p.skor}
-                        max={maks}
-                        aria-label={`Jumlah keluhan relatif ${NAMA_ASPEK[p.aspek]}`}
-                        className="mt-1.5 [&_[data-slot=progress-indicator]]:bg-neg"
-                      />
-                    </span>
-                  </span>
-                </TableCell>
-                <TableCell className="py-2.5 text-right align-top text-sm text-neg-ink">{persen(p.negatif)}</TableCell>
-                {/* skor = proporsi negatif × jumlah yang menyebut = perkiraan jumlah ulasan yang mengeluhkan aspek ini */}
-                <TableCell className="py-2.5 pr-0 text-right align-top font-semibold">{fmt(Math.round(p.skor))}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      )}
-    </Kartu>
-  );
-}
+  const permintaan = useMemo(() => {
+    const masukanBobot: MasukanBobot = bobot.atur ?? { preset: bobot.preset };
+    return {
+      job_id: jobId,
+      aksi: kandidat.filter((a) => !dihapus.includes(a.id)).map((a) => ({ id: a.id, ...nilai[a.id] })),
+      aksi_tambahan: tambahan,
+      dihapus,
+      bobot: masukanBobot,
+    };
+  }, [jobId, kandidat, nilai, dihapus, tambahan, bobot]);
 
-/* ---------- daftar ulasan + saringan (pola daftar feedback di referensi) ---------- */
+  // Hitung ulang urutan setiap isian berubah (debounce 300 ms). Jawaban untuk isian lama diabaikan.
+  // "memuat" = isian sekarang belum dijawab backend.
+  const kunciPermintaan = useMemo(() => JSON.stringify(permintaan), [permintaan]);
+  const memuat = bisaDinilai && kunciTerjawab !== kunciPermintaan;
+  const kunciTerbaru = useRef(kunciPermintaan);
+  useEffect(() => {
+    kunciTerbaru.current = kunciPermintaan;
+    if (!bisaDinilai) return;
+    const t = setTimeout(async () => {
+      let jawaban: HasilPeringkat | null = null;
+      let error: string | null = null;
+      try {
+        jawaban = await api.peringkat(JSON.parse(kunciPermintaan));
+      } catch (e) {
+        error = e instanceof Error ? e.message : "Urutan belum bisa dihitung.";
+      }
+      if (kunciTerbaru.current !== kunciPermintaan) return;
+      if (jawaban) {
+        setPeringkat(jawaban);
+        if (jawaban.valid) setValid(jawaban);
+      }
+      setErrorPeringkat(error);
+      setKunciTerjawab(kunciPermintaan);
+    }, JEDA_HITUNG_MS);
+    return () => clearTimeout(t);
+  }, [kunciPermintaan, bisaDinilai]);
 
-const PER_HALAMAN = 10;
-const BATAS_KATA = 60;
-const SARING_KELAS: SaringKelas[] = ["semua", "positif", "netral", "negatif"];
-type Urutan = "terbaru" | "rating-rendah" | "rating-tinggi";
-const PILIHAN_URUTAN: { value: Urutan; label: string }[] = [
-  { value: "terbaru", label: "Terbaru" },
-  { value: "rating-rendah", label: "Rating terendah" },
-  { value: "rating-tinggi", label: "Rating tertinggi" },
-];
+  // Rencana rinci: diminta saat layar hasil terbuka dan setiap kali 3 aksi teratas berubah.
+  // Menunggu sampai tidak ada hitungan yang berjalan, supaya isian di server sama dengan yang tampil.
+  const kunciRencana = valid
+    ? valid.peringkat
+        .slice(0, 3)
+        .map((p) => `${p.id}:${valid.aksi[p.id].judul}`)
+        .join("|")
+    : "";
+  const sudahDiminta = useRef(new Set<string>());
+  const terpasang = useRef(true);
+  useEffect(() => {
+    terpasang.current = true;
+    return () => {
+      terpasang.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (layar !== "hasil" || !kunciRencana || memuat || sudahDiminta.current.has(kunciRencana)) return;
+    const kunci = kunciRencana;
+    sudahDiminta.current.add(kunci);
+    const ids = kunci.split("|").map((s) => s.split(":")[0]);
+    const simpan = (s: StateRencana) => terpasang.current && setRencana((r) => ({ ...r, [kunci]: s }));
+    simpan({ status: "memuat" });
+    (async () => {
+      try {
+        const { job_id } = await api.mulaiRencana(jobId, ids);
+        for (let gagal = 0; terpasang.current && gagal < 8; ) {
+          await new Promise((ok) => setTimeout(ok, JEDA_POLLING_RENCANA));
+          try {
+            const job = await api.job<HasilRencana>(job_id);
+            if (job.status === "selesai" && job.hasil) return simpan({ status: "ok", data: job.hasil });
+            if (job.status === "gagal") return simpan({ status: "gagal", pesan: job.error ?? "Rencana rinci belum tersedia." });
+          } catch {
+            gagal += 1;
+          }
+        }
+        simpan({ status: "gagal", pesan: "Rencana rinci belum tersedia." });
+      } catch (e) {
+        simpan({ status: "gagal", pesan: e instanceof Error ? e.message : "Rencana rinci belum tersedia." });
+      }
+    })();
+  }, [layar, kunciRencana, memuat, jobId]);
 
-/** Ulasan panjang dipotong; teks lengkap tetap bisa dibuka. */
-function TeksUlasan({ teks }: { teks: string }) {
-  const [buka, setBuka] = useState(false);
-  const kata = teks.split(/\s+/);
-  const panjang = kata.length > BATAS_KATA;
-  return (
-    <p className="text-base text-foreground [overflow-wrap:anywhere]">
-      {panjang && !buka ? kata.slice(0, BATAS_KATA).join(" ") + "…" : teks}
-      {panjang && (
-        <Button variant="link" onClick={() => setBuka((b) => !b)} className="ml-1 h-auto p-0 align-baseline text-sm">
-          {buka ? "Ringkas" : "Baca semua"}
-        </Button>
-      )}
-    </p>
-  );
-}
-
-/** Nomor halaman yang ditampilkan: 1, …, sekitar halaman aktif, …, terakhir. */
-function nomorHalaman(sekarang: number, jumlah: number): (number | "…")[] {
-  const pilih = new Set([1, jumlah, sekarang - 1, sekarang, sekarang + 1]);
-  const urut = [...pilih].filter((n) => n >= 1 && n <= jumlah).sort((a, b) => a - b);
-  const hasil: (number | "…")[] = [];
-  urut.forEach((n, i) => {
-    if (i > 0 && n - urut[i - 1] > 1) hasil.push("…");
-    hasil.push(n);
-  });
-  return hasil;
-}
-
-function Halaman({ sekarang, jumlah, onPilih }: { sekarang: number; jumlah: number; onPilih: (n: number) => void }) {
-  const klik = (n: number) => (e: React.MouseEvent) => {
-    e.preventDefault();
-    onPilih(n);
-  };
-  return (
-    <Pagination aria-label="Halaman ulasan" className="mt-4 border-t border-border pt-4">
-      <PaginationContent className="flex-wrap justify-center gap-1">
-        <PaginationItem>
-          <PaginationPrevious
-            href="#daftar-ulasan"
-            text="Sebelumnya"
-            aria-label="Halaman sebelumnya"
-            aria-disabled={sekarang === 1}
-            onClick={klik(sekarang - 1)}
-            className={cn("h-10 text-base", sekarang === 1 && "pointer-events-none opacity-40")}
-          />
-        </PaginationItem>
-        {nomorHalaman(sekarang, jumlah).map((n, i) =>
-          n === "…" ? (
-            <PaginationItem key={`jeda-${i}`}>
-              <PaginationEllipsis className="size-10" />
-            </PaginationItem>
-          ) : (
-            <PaginationItem key={n}>
-              <PaginationLink
-                href="#daftar-ulasan"
-                isActive={n === sekarang}
-                aria-label={`Halaman ${n}`}
-                onClick={klik(n)}
-                className="size-10 text-base tabular-nums"
-              >
-                {n}
-              </PaginationLink>
-            </PaginationItem>
-          ),
-        )}
-        <PaginationItem>
-          <PaginationNext
-            href="#daftar-ulasan"
-            text="Berikutnya"
-            aria-label="Halaman berikutnya"
-            aria-disabled={sekarang === jumlah}
-            onClick={klik(sekarang + 1)}
-            className={cn("h-10 text-base", sekarang === jumlah && "pointer-events-none opacity-40")}
-          />
-        </PaginationItem>
-      </PaginationContent>
-    </Pagination>
-  );
-}
-
-function warnaRating(r: number) {
-  return r >= 4 ? "text-pos-ink" : r <= 2 ? "text-neg-ink" : "text-muted-foreground";
-}
-
-function DaftarUlasan({
-  hasil,
-  aspek,
-  onAspek,
-}: {
-  hasil: TipeHasil;
-  aspek: Aspek | null;
-  onAspek: (a: Aspek | null) => void;
-}) {
-  const [kelas, setKelas] = useState<SaringKelas>("semua");
-  const [urutan, setUrutan] = useState<Urutan>("terbaru");
-  const [halaman, setHalaman] = useState(1);
-
-  const tersaring = useMemo(() => {
-    const cocok = hasil.ulasan.filter((u) => {
-      const daftar = aspek ? [aspek] : hasil.urutan_aspek;
-      if (aspek && u.label[aspek] === "none") return false;
-      if (kelas === "semua") return true;
-      return daftar.some((a) => u.label[a] === kelas);
-    });
-    if (urutan === "terbaru") return cocok; // urutan asli dari Google Maps (terbaru dulu)
-    const arah = urutan === "rating-rendah" ? 1 : -1;
-    // sort stabil: rating sama tetap terbaru dulu; tanpa rating ditaruh paling akhir
-    return [...cocok].sort((x, y) => {
-      if (x.rating === null || y.rating === null) return (x.rating === null ? 1 : 0) - (y.rating === null ? 1 : 0);
-      return (x.rating - y.rating) * arah;
-    });
-  }, [hasil, aspek, kelas, urutan]);
-
-  // saringan atau urutan berubah -> kembali ke halaman 1
-  const [kunciSaring, setKunciSaring] = useState(`${aspek}|${kelas}|${urutan}`);
-  if (kunciSaring !== `${aspek}|${kelas}|${urutan}`) {
-    setKunciSaring(`${aspek}|${kelas}|${urutan}`);
-    setHalaman(1);
-  }
-  const jumlahHalaman = Math.max(1, Math.ceil(tersaring.length / PER_HALAMAN));
-  const mulai = (halaman - 1) * PER_HALAMAN;
-  const isiHalaman = tersaring.slice(mulai, mulai + PER_HALAMAN);
-
-  const keHalaman = (n: number) => {
-    setHalaman(Math.min(jumlahHalaman, Math.max(1, n)));
-    document.getElementById("daftar-ulasan")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  return (
-    <Kartu id="daftar-ulasan" judul="Ulasan pelanggan" keterangan="Penilaian per aspek dibuat otomatis dan bisa keliru. Baca juga isi ulasannya." jeda={140}>
-      <div className="flex flex-wrap items-center gap-2">
-        <RubberSegment
-          aria-label="Saring sentimen"
-          items={SARING_KELAS.map((k) => ({
-            value: k,
-            label: k === "semua" ? "Semua" : GAYA_SENTIMEN[k].nama,
-            icon: k === "semua" ? undefined : <IkonSentimen kelas={k} className={GAYA_SENTIMEN[k].tinta} />,
-          }))}
-          value={kelas}
-          onChange={(v) => setKelas(v as SaringKelas)}
-          size="md"
-          radius={8}
-          inset={3}
-          trackColor="var(--muted)"
-          thumbColor="var(--card)"
-          textColor="var(--muted-foreground)"
-          activeTextColor="var(--foreground)"
-        />
-        {aspek && (
-          <Button variant="secondary" onClick={() => onAspek(null)} className="h-9 bg-primary-soft text-primary hover:bg-primary-soft hover:text-primary-hover">
-            Aspek: {NAMA_ASPEK[aspek]}
-            <X data-icon="inline-end" aria-hidden />
-            <span className="sr-only">(hapus saringan aspek)</span>
-          </Button>
-        )}
-        <div className="ml-auto flex items-center gap-3">
-          <p role="status" className="text-sm text-muted-foreground tabular-nums">
-            {tersaring.length === 0
-              ? `0 dari ${fmt(hasil.ulasan.length)} ulasan`
-              : `${fmt(mulai + 1)}–${fmt(mulai + isiHalaman.length)} dari ${fmt(tersaring.length)} ulasan`}
-          </p>
-          <Select items={PILIHAN_URUTAN} value={urutan} onValueChange={(v) => v && setUrutan(v as Urutan)}>
-            <SelectTrigger aria-label="Urutkan ulasan" className="h-9 min-w-40 text-sm">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {PILIHAN_URUTAN.map((p) => (
-                  <SelectItem key={p.value} value={p.value}>
-                    {p.label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      {tersaring.length === 0 ? (
-        <Empty className="mt-4 border border-dashed">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <SearchX aria-hidden />
-            </EmptyMedia>
-            <EmptyTitle>Tidak ada ulasan yang cocok</EmptyTitle>
-            <EmptyDescription>Coba saringan sentimen lain atau hapus saringan aspek.</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      ) : (
-        <ul className="mt-3 divide-y divide-border border-t border-border">
-          {isiHalaman.map((u, i) => {
-            const label = hasil.urutan_aspek.filter((a) => u.label[a] !== "none");
-            return (
-              <li key={mulai + i} className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-3 py-4">
-                <span
-                  title="Rating bintang dari pengulas"
-                  className={cn(
-                    "flex h-7 items-center justify-center gap-1 self-start rounded-md text-base font-semibold tabular-nums",
-                    u.rating === null ? "bg-muted text-muted-foreground" : u.rating >= 4 ? "bg-pos-soft" : u.rating <= 2 ? "bg-neg-soft" : "bg-muted",
-                    u.rating !== null && warnaRating(u.rating),
-                  )}
-                >
-                  <span className="sr-only">Rating </span>
-                  {u.rating ?? "–"}
-                  <Star aria-hidden className="size-3.5 fill-current" />
-                  <span className="sr-only"> dari 5 bintang</span>
-                </span>
-                <div className="min-w-0">
-                  <TeksUlasan teks={u.teks} />
-                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    {label.length === 0 && <span className="text-sm text-muted-foreground">Tidak ada aspek yang disebut</span>}
-                    {label.map((a) => (
-                      <ChipAspek key={a} aspek={a} kelas={u.label[a] as Sentimen} />
-                    ))}
-                  </div>
-                  {u.tanggal_relatif && <p className="mt-1.5 text-sm text-muted-foreground">{u.tanggal_relatif}</p>}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {jumlahHalaman > 1 && (
-        <Halaman sekarang={halaman} jumlah={jumlahHalaman} onPilih={keHalaman} />
-      )}
-    </Kartu>
-  );
-}
-
-/* ---------- contoh keluhan per aspek ---------- */
-
-function ContohNegatif({ hasil }: { hasil: TipeHasil }) {
-  const daftar = hasil.urutan_aspek.filter((a) => hasil.ringkasan.aspek[a].contoh_negatif.length > 0);
-  return (
-    <Kartu
-      judul="Kutipan keluhan per aspek"
-      keterangan="Contoh keluhan pelanggan yang paling jelas untuk tiap aspek."
-      jeda={150}
-    >
-      {daftar.length === 0 ? (
-        <p className="text-base text-muted-foreground">Tidak ada ulasan negatif yang terdeteksi.</p>
-      ) : (
-        <div className="divide-y divide-border border-y border-border">
-          {daftar.map((a) => (
-            <Lipat
-              key={a}
-              pemicu="ml-0 flex min-h-12 w-full px-0 text-foreground hover:text-primary"
-              judul={
-                <>
-                  {NAMA_ASPEK[a]}
-                  <span className="ml-auto text-sm font-normal text-muted-foreground tabular-nums">
-                    {hasil.ringkasan.aspek[a].contoh_negatif.length} kutipan
-                  </span>
-                </>
-              }
-            >
-              <div className="flex flex-col gap-2.5 pb-4 pl-6">
-                {hasil.ringkasan.aspek[a].contoh_negatif.map((t, i) => (
-                  <Kutipan key={i}>{t}</Kutipan>
-                ))}
-              </div>
-            </Lipat>
-          ))}
-        </div>
-      )}
-    </Kartu>
-  );
-}
-
-/* ---------- halaman ---------- */
-
-export default function Hasil({ hasil, onKembali }: { hasil: TipeHasil; onKembali: () => void }) {
-  const peringatan = [...hasil.peringatan];
-  if (hasil.scraping.catatan) peringatan.push(hasil.scraping.catatan);
-
-  const [aspek, setAspek] = useState<Aspek | null>(null);
-  const refDaftar = useRef<HTMLDivElement>(null);
-
-  // Pilih aspek di panel -> saring daftar ulasan; kalau daftarnya di luar layar, gulir ke sana
-  const pilihAspek = (a: Aspek | null) => {
-    setAspek(a);
-    const el = refDaftar.current;
-    if (a && el && el.getBoundingClientRect().top > window.innerHeight) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+  const ubahNilaiAksi = (a: AksiLengkap, n: { c5: number; c6: number }) => {
+    if (a.tambahan) {
+      const i = Number(a.id.slice(1)) - 1;
+      setTambahan((t) => t.map((x, j) => (j === i ? { ...x, ...n } : x)));
+    } else {
+      setNilai((v) => ({ ...v, [a.id]: n }));
     }
   };
 
+  const peringatan = [...hasil.peringatan];
+  if (hasil.scraping.catatan) peringatan.push(hasil.scraping.catatan);
+
   return (
     <div className="pt-6">
-      <Button variant="ghost" size="lg" onClick={onKembali} className="-ml-2.5 h-11 px-2.5 text-base text-muted-foreground">
-        <ArrowLeft data-icon="inline-start" />
-        Analisis tempat lain
-      </Button>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="ghost" size="lg" onClick={onKembali} className="-ml-2.5 h-11 px-2.5 text-base text-muted-foreground">
+          <ArrowLeft data-icon="inline-start" />
+          Analisis tempat lain
+        </Button>
+        {layar === "hasil" && (
+          <Button variant="outline" size="lg" onClick={() => setLayar("penilaian")} className="ml-auto h-11 px-3.5 text-base">
+            <Pencil data-icon="inline-start" aria-hidden />
+            Ubah pilihan aksi
+          </Button>
+        )}
+      </div>
 
       <header className="animate-masuk mt-3">
-        <p className="label-bagian">
-          {[
-            hasil.tempat.kategori,
-            hasil.periode_bulan ? `${hasil.periode_bulan} bulan terakhir` : "Semua ulasan yang tersedia",
-            hasil.sumber === "demo" ? "Tempat contoh" : "Google Maps",
-          ]
+        <h1 className="text-2xl font-semibold tracking-[-0.025em]">{hasil.tempat.nama}</h1>
+        <p className="mt-1 text-base text-muted-foreground">
+          {[hasil.tempat.kategori, hasil.periode_bulan ? `${hasil.periode_bulan} bulan terakhir` : "Semua ulasan yang tersedia"]
             .filter(Boolean)
             .join(" · ")}
         </p>
-        <h1 className="mt-1.5 text-2xl font-semibold tracking-[-0.025em]">{hasil.tempat.nama}</h1>
       </header>
 
       {peringatan.length > 0 && (
@@ -569,37 +243,73 @@ export default function Hasil({ hasil, onKembali }: { hasil: TipeHasil; onKembal
         <Ringkas hasil={hasil} />
       </div>
 
-      {/*
-        Mobile: aspek -> isi utama -> panel samping.
-        lg (2 kolom): isi utama kiri; aspek + panel samping bertumpuk di kanan.
-        xl (3 kolom, pola referensi): aspek kiri (menempel) | isi utama | prioritas & batasan kanan.
-      */}
-      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:grid-rows-[auto_1fr] xl:grid-cols-[21rem_minmax(0,1fr)_22.5rem] xl:grid-rows-none">
-        <div className="lg:col-start-2 lg:row-start-1 xl:sticky xl:top-[4.5rem] xl:col-start-1 xl:row-start-1">
-          <Kartu
-            label="Sentimen per aspek"
-            jeda={60}
-            aksi={
-              aspek && (
-                <Button variant="link" size="sm" onClick={() => setAspek(null)} className="h-7 px-1">
-                  Reset
-                </Button>
-              )
-            }
-          >
-            <GrafikAspek hasil={hasil} aktif={aspek} onPilih={pilihAspek} />
-          </Kartu>
-        </div>
-        <div className="flex flex-col gap-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 xl:col-start-2 xl:row-span-1">
-          <RencanaAksi hasil={hasil} />
-          <div ref={refDaftar} className="scroll-mt-20">
-            <DaftarUlasan hasil={hasil} aspek={aspek} onAspek={setAspek} />
+      <div className="mt-4">
+        {layar === "penilaian" || !valid ? (
+          <Penilaian
+            hasil={hasil}
+            nilai={nilai}
+            onNilai={(id, n) => setNilai((v) => ({ ...v, [id]: n }))}
+            dihapus={dihapus}
+            onHapus={(id) => setDihapus((d) => [...d, id])}
+            onKembalikan={(id) => setDihapus((d) => d.filter((x) => x !== id))}
+            tambahan={tambahan}
+            onTambah={(t) => setTambahan((x) => [...x, t])}
+            onHapusTambahan={(i) => setTambahan((x) => x.filter((_, j) => j !== i))}
+            bobot={bobot}
+            onBobot={setBobot}
+            peringkat={peringkat}
+            errorPeringkat={errorPeringkat}
+            memuat={memuat}
+            onLihat={() => setLayar("hasil")}
+          />
+        ) : (
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22.5rem]">
+            <div className="flex flex-col gap-4">
+              {errorPeringkat && (
+                <Alert className="border-transparent bg-neg-soft">
+                  <TriangleAlert aria-hidden className="text-neg-ink" />
+                  <AlertDescription className="text-base text-neg-ink">{errorPeringkat}</AlertDescription>
+                </Alert>
+              )}
+              <div className={memuat ? "opacity-60 transition-opacity" : "transition-opacity"} aria-busy={memuat}>
+                <UrutanAksi peringkat={valid} onNilai={ubahNilaiAksi} />
+              </div>
+              <RencanaRinci peringkat={valid} rencana={rencana[kunciRencana]} />
+              <Card className="gap-0 px-5 py-2 sm:px-6">
+                <div className="divide-y divide-border">
+                  <div className="py-2">
+                    <SeberapaYakin peringkat={valid} />
+                  </div>
+                  <div className="py-2">
+                    <DibandingCaraLama peringkat={valid} />
+                  </div>
+                  <div className="py-2">
+                    <DetailPerhitungan peringkat={valid} />
+                  </div>
+                </div>
+              </Card>
+              <DaftarUlasan hasil={hasil} aspek={aspekAktif} onAspek={setAspekAktif} />
+            </div>
+            <aside className="flex flex-col gap-4 lg:sticky lg:top-[4.5rem]">
+              <Kartu label="Fokus usaha" jeda={60}>
+                <PengaturBobot state={bobot} onUbah={setBobot} hasilBobot={peringkat?.bobot ?? null} />
+                {peringkat && !peringkat.valid && (
+                  <p className="mt-3 text-sm text-neg-ink">Urutan di samping masih memakai penilaian sebelumnya.</p>
+                )}
+              </Kartu>
+              <Kartu label="Sentimen per aspek" jeda={80}>
+                <GrafikAspek hasil={hasil} aktif={aspekAktif} onPilih={setAspekAktif} />
+              </Kartu>
+              <Kartu label="Keluhan per aspek" jeda={100}>
+                <Lipat judul="Lihat rinciannya">
+                  <div className="pt-1">
+                    <KeluhanPerAspek hasil={hasil} />
+                  </div>
+                </Lipat>
+              </Kartu>
+            </aside>
           </div>
-          <ContohNegatif hasil={hasil} />
-        </div>
-        <aside className="flex flex-col gap-4 lg:col-start-2 lg:row-start-2 xl:sticky xl:top-[4.5rem] xl:col-start-3 xl:row-start-1">
-          <TabelPrioritas hasil={hasil} />
-        </aside>
+        )}
       </div>
     </div>
   );

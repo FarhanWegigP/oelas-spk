@@ -19,7 +19,7 @@ interface Tahap {
 const TAHAP: Tahap[] = [
   {
     id: "scraping",
-    judul: "Mengambil ulasan dari Google Maps",
+    judul: "Mengambil ulasan",
     rincian: (job) => {
       const n = job?.progres.ulasan_terkumpul ?? 0;
       return n > 0 ? `${fmt(n)} ulasan terkumpul` : "Membuka halaman tempat…";
@@ -27,12 +27,12 @@ const TAHAP: Tahap[] = [
   },
   {
     id: "menyaring",
-    judul: "Menyaring ulasan",
+    judul: "Menyaring",
     rincian: () => "Membuang ulasan kosong, terlalu pendek, duplikat, dan bukan bahasa Indonesia",
   },
   {
     id: "melabeli",
-    judul: "Membaca tiap ulasan per aspek",
+    judul: "Membaca ulasan",
     rincian: (job) => {
       const total = job?.progres.ulasan_lolos;
       const sudah = job?.progres.ulasan_dilabeli ?? 0;
@@ -40,26 +40,28 @@ const TAHAP: Tahap[] = [
     },
   },
   {
-    id: "rekomendasi",
-    judul: "Menyusun rencana aksi",
-    rincian: () => "Merangkum keluhan utama menjadi langkah perbaikan",
+    id: "menghitung_kriteria",
+    judul: "Menghitung keluhan per aspek",
+    rincian: () => "Seberapa sering, seberapa banyak, makin sering atau tidak, dan pengaruhnya ke rating",
+  },
+  {
+    id: "menyusun_aksi",
+    judul: "Menyusun pilihan aksi",
+    rincian: () => "Dua pilihan aksi untuk tiap aspek yang dikeluhkan",
   },
 ];
 
 export default function StatusProses({
-  mode,
   judul,
   job,
   onBatal,
 }: {
-  mode: "demo" | "scraping";
   judul: string;
   job: Job | null;
   onBatal: () => void;
 }) {
-  const tahap = mode === "demo" ? TAHAP.filter((t) => t.id !== "scraping") : TAHAP;
   const status = job?.status ?? "antre";
-  const posisi = tahap.findIndex((t) => t.id === status); // -1 = masih antre
+  const posisi = TAHAP.findIndex((t) => t.id === status); // -1 = masih antre
   const nama = job?.progres.nama_tempat ?? judul;
 
   // progres pasti hanya ada saat melabeli (jumlah ulasan yang sudah dilabeli)
@@ -70,8 +72,8 @@ export default function StatusProses({
 
   return (
     <div className="mx-auto max-w-xl pt-12 sm:pt-20">
-      <p className="label-bagian">Sedang dianalisis</p>
-      <h1 className="mt-2 text-2xl font-semibold tracking-[-0.025em]">{nama}</h1>
+      <h1 className="text-2xl font-semibold tracking-[-0.025em]">{nama}</h1>
+      <p className="mt-1 text-base text-muted-foreground">Sedang dianalisis</p>
 
       <Card className="animate-masuk mt-6 gap-0 py-0">
         <CardHeader className="py-4">
@@ -85,10 +87,10 @@ export default function StatusProses({
         <Separator />
         <CardContent className="py-5">
           <p role="status" aria-live="polite" className="sr-only">
-            {posisi === -1 ? "Menunggu giliran" : `${tahap[posisi].judul}. ${tahap[posisi].rincian(job)}`}
+            {posisi === -1 ? "Menunggu giliran" : `${TAHAP[posisi].judul}. ${TAHAP[posisi].rincian(job)}`}
           </p>
           <ol className="flex flex-col gap-5">
-            {tahap.map((t, i) => {
+            {TAHAP.map((t, i) => {
               const selesai = posisi > i;
               const aktif = posisi === i;
               return (
@@ -105,9 +107,7 @@ export default function StatusProses({
                     errorColor="var(--destructive)"
                     className="gap-2.5 font-medium"
                   />
-                  {aktif && (
-                    <BarisBerpikir teks={t.rincian(job)} className="pl-8 text-sm tabular-nums" />
-                  )}
+                  {aktif && <BarisBerpikir teks={t.rincian(job)} className="pl-8 text-sm tabular-nums" />}
                 </li>
               );
             })}
@@ -117,11 +117,7 @@ export default function StatusProses({
 
       <div className="mt-6 flex items-center justify-between gap-4">
         <p className="text-sm text-muted-foreground">
-          {posisi === -1
-            ? "Menunggu giliran…"
-            : mode === "scraping"
-              ? "Jangan tutup halaman ini. Proses bisa memakan beberapa menit."
-              : "Biasanya selesai dalam kurang dari satu menit."}
+          {posisi === -1 ? "Menunggu giliran…" : "Jangan tutup halaman ini. Proses bisa memakan beberapa menit."}
         </p>
         <Button variant="outline" size="lg" onClick={onBatal} className="h-11 shrink-0 px-3.5 text-base">
           <ArrowLeft data-icon="inline-start" />

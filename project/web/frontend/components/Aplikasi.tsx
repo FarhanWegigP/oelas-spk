@@ -11,8 +11,8 @@ import LogoOelas from "./Logo";
 
 type Tampilan =
   | { jenis: "masukan"; error?: string }
-  | { jenis: "proses"; jobId: string; mode: "demo" | "scraping"; judul: string; job: Job | null }
-  | { jenis: "hasil"; hasil: TipeHasil };
+  | { jenis: "proses"; jobId: string; judul: string; job: Job | null }
+  | { jenis: "hasil"; jobId: string; hasil: TipeHasil };
 
 const JEDA_POLLING = 2000;
 const BATAS_GAGAL_POLLING = 8; // ±30 detik koneksi putus sebelum dianggap gagal
@@ -36,8 +36,9 @@ export default function Aplikasi() {
         const job = await api.job(jobId);
         gagalBeruntun = 0;
         if (!aktif) return;
-        if (job.status === "selesai" && job.hasil) {
-          setTampilan({ jenis: "hasil", hasil: job.hasil });
+        // analisis selesai = menunggu penilaian pemilik (biaya, tenaga, fokus usaha)
+        if (job.status === "menunggu_penilaian" && job.hasil) {
+          setTampilan({ jenis: "hasil", jobId, hasil: job.hasil });
           return;
         }
         if (job.status === "gagal") {
@@ -69,37 +70,17 @@ export default function Aplikasi() {
     atas.current?.scrollIntoView({ block: "start" });
   }, [tampilan.jenis]);
 
-  const mulai = useCallback(
-    async (permintaan: Permintaan) => {
-      setMengirim(true);
-      try {
-        const { job_id } =
-          permintaan.mode === "demo"
-            ? await api.mulaiDemo(permintaan.tempat)
-            : permintaan.mode === "tempel"
-              ? await api.mulaiTempel(permintaan.nama, permintaan.periode, permintaan.ulasan)
-              : await api.mulaiAnalisis(permintaan.url, permintaan.periode);
-        setTampilan({
-          jenis: "proses",
-          jobId: job_id,
-          // hanya mode link yang punya tahap pengambilan ulasan
-          mode: permintaan.mode === "scraping" ? "scraping" : "demo",
-          judul:
-            permintaan.mode === "demo"
-              ? permintaan.tempat
-              : permintaan.mode === "tempel"
-                ? permintaan.nama
-                : "Tempat dari link Google Maps",
-          job: null,
-        });
-      } catch (e) {
-        setTampilan({ jenis: "masukan", error: e instanceof Error ? e.message : "Terjadi kesalahan." });
-      } finally {
-        setMengirim(false);
-      }
-    },
-    [],
-  );
+  const mulai = useCallback(async (permintaan: Permintaan) => {
+    setMengirim(true);
+    try {
+      const { job_id } = await api.mulaiAnalisis(permintaan.url, permintaan.periode);
+      setTampilan({ jenis: "proses", jobId: job_id, judul: "Tempat dari link Google Maps", job: null });
+    } catch (e) {
+      setTampilan({ jenis: "masukan", error: e instanceof Error ? e.message : "Terjadi kesalahan." });
+    } finally {
+      setMengirim(false);
+    }
+  }, []);
 
   const kembali = useCallback(() => setTampilan({ jenis: "masukan" }), []);
 
@@ -117,8 +98,7 @@ export default function Aplikasi() {
   return (
     <div ref={atas} className="flex min-h-full flex-1 flex-col">
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-sm">
-        {/* Lebar isi navbar mengikuti halaman: halaman awal/proses dibatasi max-w-6xl (+ padding 2 x 2rem)
-            supaya logo dan tombol sejajar dengan konten; halaman hasil (dashboard) tetap lebar penuh. */}
+        {/* Halaman awal/proses dibatasi lebar baca; halaman hasil (dashboard) lebar penuh. */}
         <nav
           aria-label="Utama"
           className={cn(
@@ -149,11 +129,7 @@ export default function Aplikasi() {
             >
               Contoh hasil
             </a>
-            <Button
-              size="lg"
-              onClick={() => pergiKe("mulai")}
-              className="h-10 px-4 text-base font-semibold"
-            >
+            <Button size="lg" onClick={() => pergiKe("mulai")} className="h-10 px-4 text-base font-semibold">
               Analisis tempat
             </Button>
           </div>
@@ -161,13 +137,11 @@ export default function Aplikasi() {
       </header>
 
       <main className="w-full flex-1 px-4 pb-24 sm:px-6 lg:px-8">
-        {tampilan.jenis === "masukan" && (
-          <FormMasukan onMulai={mulai} mengirim={mengirim} error={tampilan.error} />
+        {tampilan.jenis === "masukan" && <FormMasukan onMulai={mulai} mengirim={mengirim} error={tampilan.error} />}
+        {tampilan.jenis === "proses" && <StatusProses judul={tampilan.judul} job={tampilan.job} onBatal={kembali} />}
+        {tampilan.jenis === "hasil" && (
+          <Hasil key={tampilan.jobId} jobId={tampilan.jobId} hasil={tampilan.hasil} onKembali={kembali} />
         )}
-        {tampilan.jenis === "proses" && (
-          <StatusProses mode={tampilan.mode} judul={tampilan.judul} job={tampilan.job} onBatal={kembali} />
-        )}
-        {tampilan.jenis === "hasil" && <Hasil hasil={tampilan.hasil} onKembali={kembali} />}
       </main>
     </div>
   );
