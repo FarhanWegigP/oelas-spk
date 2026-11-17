@@ -1,0 +1,384 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  Token desain OELAS di atas sistem shadcn/ui.
+  - UI netral + SATU warna aksi: --primary (biru) untuk tombol utama, state aktif, tautan, fokus.
+    (Di shadcn, --accent berarti abu untuk hover, bukan warna merek.)
+  - Warna data sentimen terpisah: hijau-teal (positif), abu (netral), merah-magenta (negatif),
+    selalu ditemani ikon/teks.
+  Kontras teks diukur (WCAG AA >= 4,5:1): muted-foreground di background 4,92; primary di putih 6,83;
+  pos-ink di pos-soft 5,77; neg-ink di neg-soft 5,72.
+*/
+:root {
+  color-scheme: light;
+
+  --background: #f4f5f7;
+  --foreground: #12151a;
+  --card: #ffffff;
+  --card-foreground: #12151a;
+  --popover: #ffffff;
+  --popover-foreground: #12151a;
+  --primary: #2451c7;
+  --primary-foreground: #ffffff;
+  --secondary: #eef0f3;
+  --secondary-foreground: #12151a;
+  --muted: #eef0f3;
+  --muted-foreground: #646b78;
+  --accent: #eef0f3;
+  --accent-foreground: #12151a;
+  --destructive: #ad2a46;
+  --border: #e2e5ea;
+  --input: #c9cfd8;
+  --ring: #2451c7;
+  --chart-1: #14875c;
+  --chart-2: #b9c0ca;
+  --chart-3: #d13a5a;
+  --chart-4: #474e5b;
+  --chart-5: #2451c7;
+  --radius: 0.5rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #12151a;
+  --sidebar-primary: #2451c7;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef0f3;
+  --sidebar-accent-foreground: #12151a;
+  --sidebar-border: #e2e5ea;
+  --sidebar-ring: #2451c7;
+
+  /* ---- transitions.dev (nilai bawaan situsnya) ---- */
+  --digit-dur: 500ms;
+  --digit-distance: 8px;
+  --digit-stagger: 70ms;
+  --digit-blur: 2px;
+  --digit-ease: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --tabs-dur: 250ms;
+  --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --acc-expand: 250ms;
+  --acc-collapse: 250ms;
+  --acc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --reveal-dur: 400ms;
+  --reveal-blur: 2px;
+  --text-swap-dur: 150ms;
+  --text-swap-translate-y: 4px;
+  --text-swap-blur: 2px;
+  --think-swap: 150ms;
+  --think-distance: 8px;
+  --think-blur: 2px;
+  --think-shimmer: 2000ms;
+  --think-base: #646b78;
+  --think-highlight: #12151a;
+}
+
+@theme inline {
+  --font-heading: var(--font-utama), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-utama), system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Token khusus OELAS (data sentimen + status), di luar sistem shadcn */
+@theme {
+  /* skala teks: 6 langkah */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.35;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.55;
+  --text-lg: 1.0625rem;
+  --text-lg--line-height: 1.4;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.15;
+  --text-4xl: 2.75rem;
+  --text-4xl--line-height: 1.05;
+
+  --color-primary-hover: #1d43a8;
+  --color-primary-soft: #edf2fd;
+
+  --color-pos: #14875c;
+  --color-pos-ink: #0e6b48;
+  --color-pos-soft: #e6f4ee;
+  --color-neg: #d13a5a;
+  --color-neg-ink: #ad2a46;
+  --color-neg-soft: #fcebef;
+  --color-net: #b9c0ca;
+  --color-net-soft: #eff1f4;
+  --color-warn-soft: #fdf4dd;
+  --color-warn-ink: #6b4a00;
+
+  --shadow-pop: 0px 0px 0px 1px rgba(0, 0, 0, 0.06), 0px 1px 1px -0.5px rgba(0, 0, 0, 0.06),
+    0px 3px 3px -1.5px rgba(0, 0, 0, 0.06), 0px 6px 6px -3px rgba(0, 0, 0, 0.06),
+    0px 12px 12px -6px rgba(0, 0, 0, 0.06), 0px 24px 24px -12px rgba(0, 0, 0, 0.06);
+
+  --ease-out-kuat: cubic-bezier(0.2, 0, 0, 1);
+  --animate-masuk: masuk 360ms var(--ease-out-kuat) both;
+
+  @keyframes masuk {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    /* Plus Jakarta Sans punya spasi kata sempit; judul dengan tracking negatif butuh sedikit ruang */
+    word-spacing: 0.06em;
+  }
+  p,
+  li,
+  blockquote,
+  dd {
+    text-wrap: pretty;
+  }
+}
+
+/* Label bagian bergaya referensi: kecil, kapital, sedikit renggang */
+.label-bagian {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* ================= transitions.dev ================= */
+
+/* Number pop-in */
+@keyframes t-digit-pop-in {
+  0% {
+    transform: translateY(var(--digit-distance));
+    opacity: 0;
+    filter: blur(var(--digit-blur));
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+.t-digit-group {
+  display: inline-flex;
+  align-items: baseline;
+}
+.t-digit {
+  display: inline-block;
+}
+.t-digit-group.is-animating .t-digit {
+  animation: t-digit-pop-in var(--digit-dur) var(--digit-ease) both;
+}
+.t-digit-group.is-animating .t-digit[data-stagger="1"] {
+  animation-delay: var(--digit-stagger);
+}
+.t-digit-group.is-animating .t-digit[data-stagger="2"] {
+  animation-delay: calc(var(--digit-stagger) * 2);
+}
+
+/* Tabs sliding: indikator Base UI Tabs bergeser antar tab */
+.t-tabs-indicator {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--primary);
+  width: var(--active-tab-width);
+  transform: translateX(var(--active-tab-left));
+  transition:
+    transform var(--tabs-dur) var(--tabs-ease),
+    width var(--tabs-dur) var(--tabs-ease);
+}
+
+/* Accordion expand untuk Collapsible Base UI (tinggi dari --collapsible-panel-height) */
+.t-acc-panel {
+  height: var(--collapsible-panel-height);
+  overflow: hidden;
+  opacity: 1;
+  filter: blur(0);
+  transition:
+    height var(--acc-expand) var(--acc-ease),
+    opacity var(--acc-expand) var(--acc-ease),
+    filter var(--acc-expand) var(--acc-ease);
+}
+.t-acc-panel[data-starting-style],
+.t-acc-panel[data-ending-style] {
+  height: 0;
+  opacity: 0;
+  filter: blur(2px);
+}
+.t-acc-panel[data-ending-style] {
+  transition-duration: var(--acc-collapse);
+}
+.t-acc-chevron {
+  transition: transform var(--acc-expand) var(--acc-ease);
+}
+.t-acc-chevron path {
+  vector-effect: non-scaling-stroke;
+}
+[data-panel-open] .t-acc-chevron {
+  transform: scaleY(-1);
+}
+
+/* Skeleton reveal: konten masuk dengan fade + blur setelah skeleton */
+@keyframes t-reveal {
+  from {
+    opacity: 0;
+    filter: blur(var(--reveal-blur));
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+.t-reveal {
+  animation: t-reveal var(--reveal-dur) ease-in-out both;
+}
+
+/* Text states swap */
+.t-text-swap {
+  display: inline-block;
+  transition:
+    transform var(--text-swap-dur) ease-in-out,
+    filter var(--text-swap-dur) ease-in-out,
+    opacity var(--text-swap-dur) ease-in-out;
+}
+.t-text-swap.is-exit {
+  transform: translateY(calc(var(--text-swap-translate-y) * -1));
+  filter: blur(var(--text-swap-blur));
+  opacity: 0;
+}
+.t-text-swap.is-enter-start {
+  transform: translateY(var(--text-swap-translate-y));
+  filter: blur(var(--text-swap-blur));
+  opacity: 0;
+  transition: none;
+}
+
+/* Thinking states: kilau berjalan di teks status */
+.t-think {
+  position: relative;
+  display: inline-block;
+}
+.t-think-text {
+  position: relative;
+  display: inline-block;
+  color: var(--think-base);
+  transition:
+    transform var(--think-swap) ease-in-out,
+    filter var(--think-swap) ease-in-out,
+    opacity var(--think-swap) ease-in-out;
+}
+.t-think-text::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(90deg, transparent 0%, transparent 40%, var(--think-highlight) 50%, transparent 60%, transparent 100%);
+  background-size: 400% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: t-think-shimmer var(--think-shimmer) linear infinite;
+}
+@keyframes t-think-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}
+.t-think-text.is-exit {
+  transform: translateY(calc(var(--think-distance) * -1));
+  filter: blur(var(--think-blur));
+  opacity: 0;
+}
+.t-think-text.is-enter-start {
+  transition: none;
+  transform: translateY(var(--think-distance));
+  filter: blur(var(--think-blur));
+  opacity: 0;
+}
+
+/* Gerak dikurangi: semua transisi di atas dimatikan (wajib dari transitions.dev) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+  .t-digit-group .t-digit,
+  .t-reveal {
+    animation: none !important;
+  }
+  .t-think-text {
+    transform: none !important;
+    filter: none !important;
+  }
+  .t-think-text::before {
+    display: none !important;
+  }
+}

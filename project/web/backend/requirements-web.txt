@@ -1,0 +1,30 @@
+# Paket untuk web (backend). Pasang di venv project/.venv-web:
+#   python -m venv .venv-web
+#   .venv-web\Scripts\python -m pip install -r web\backend\requirements-web.txt
+# Versi torch/transformers disamakan dengan yang dipakai saat training.
+
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# Model (inferensi CPU)
+torch==2.15.0+cpu
+transformers==5.22.2
+safetensors==0.8.0
+
+# Data
+pandas
+langdetect==1.0.9
+
+# Backend
+fastapi
+uvicorn[standard]
+python-dotenv
+
+# Scraper
+playwright
+
+# LLM
+groq
+google-genai>=2.3.0,<3.0.0
+
+# Test
+pytest
