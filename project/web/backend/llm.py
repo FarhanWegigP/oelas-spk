@@ -47,7 +47,9 @@ MIN_KUTIPAN = 8       # kutipan lebih pendek dari ini tidak dihitung sebagai buk
 MAKS_KATA_CONTOH = 80  # kutipan panjang dipotong supaya input tidak melewati batas token/menit Groq
 
 LANGKAH_MIN, LANGKAH_MAKS = 3, 5           # rencana rinci: jumlah langkah
-POLA_RUPIAH = re.compile(r"rp|rupiah|ribu|juta", re.IGNORECASE)
+# Rp|rupiah|ribu|juta, dengan batas kata supaya kata biasa seperti "terpasang" (mengandung "rp")
+# tidak ikut ditolak; "ribuan"/"jutaan" tetap tertangkap.
+POLA_RUPIAH = re.compile(r"\brp\b|rupiah|\bribu|\bjuta", re.IGNORECASE)
 
 PESAN_AKSI_GAGAL = "Kandidat aksi belum bisa disusun saat ini."
 PESAN_RENCANA_GAGAL = "Rencana rinci belum tersedia."

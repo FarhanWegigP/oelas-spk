@@ -1,5 +1,9 @@
 """Evaluasi sistem rekomendasi end-to-end pada semua tempat contoh (mode demo).
 
+CATATAN Oelas SPK: skrip ini milik Oelas lama dan butuh endpoint /api/demo yang sudah dihapus di
+branch `spk`. Jalankan dari branch `main` kalau angka Oelas lama perlu diulang. Evaluasi SPK:
+evaluasi_spk.py.
+
 Memanggil backend yang sedang berjalan (http://127.0.0.1:8000), menjalankan analisis untuk
 setiap tempat contoh, lalu mencatat angka yang bisa dihitung dari keluaran sistem:
 jumlah ulasan, aspek cukup data, aksi yang lolos validasi, aksi yang dibuang, kutipan, model LLM,

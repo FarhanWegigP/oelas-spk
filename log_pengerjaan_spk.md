@@ -43,3 +43,17 @@ Catatan repo: index git sudah berisi ±63.000 penghapusan ter-stage (`.venv/`, `
   - "Aksi paling bergeser" dilengkapi kriteria dengan kontribusi terbesar sebagai penjelas (`pendorong`), dan ditambah daftar aspek yang aksinya terpisah peringkat di TOPSIS (`aspek_terpisah`).
   - EWM: kalau semua kolom konstan, bobot dibuat rata (kasus tepi, tidak disebut di prompt).
 - Pertanyaan/masalah: **satu angka di 6.7 tidak sama kalau aturan seri dipakai.** Di skenario S2 (Seimbang), S(A6) = 0,7105 dan S(A4) = 0,7098, selisih 0,0007 < 0,001, C5 keduanya 1, jadi aturan seri (6.3 langkah 6) memecahnya dengan id: A4 peringkat 3, A6 peringkat 4. Hasilnya Spearman S2 vs S1 = **0,770**, bukan 0,758. Angka 0,758 di spesifikasi dihitung dari skor mentah tanpa aturan seri. Saya **tidak** mengubah angka harapan: `test_spk.py` mengecek bahwa dengan toleransi seri 0 semua angka 6.7 (termasuk 0,758 dan tabel S2) keluar persis, dan dengan aturan seri S2 = 0,770. Angka lain (bobot, CR, skor S, EWM, S4, S5, baseline 0,591, perturbasi 12/12, rekomendasi kuat A2 + A8) sama di kedua cara. Perlu diputuskan: pertahankan aturan seri (perlu perbarui tabel contoh di spesifikasi) atau pakai skor mentah untuk skenario sensitivitas.
+
+## Tahap 5 selesai
+- File diubah/dibuat/dihapus: `web/backend/main.py` (ditulis ulang: status baru, `/api/peringkat`, `/api/rencana`), `web/backend/llm.py` (validasi rencana rinci), `web/backend/prompt_rencana_rinci.md` (baru), `web/backend/test_api.py` (baru), `web/backend/demo.py` dan `web/backend/buat_contoh_offline.py` (dihapus), `web/backend/evaluasi_rekomendasi.py` (hanya diberi catatan di docstring).
+- Tes: 102 lulus, 0 gagal.
+- Keputusan kecil yang saya ambil:
+  - `/api/peringkat` menyimpan isian terakhir (aksi lengkap + bobot) di job. `/api/rencana` hanya menerima `{job_id, aksi_teratas}` seperti di prompt, jadi C5/C6 dan aksi tambahan (P1, …) diambil dari isian terakhir itu. Belum ada peringkat → 409.
+  - Aksi yang tidak dikirim di `aksi[]` memakai `c5_awal`/`c6_awal` dari LLM.
+  - Aksi tambahan hanya boleh untuk aspek cukup data (kalau tidak, C1–C4 tidak ada) → 422. Kurang dari 3 aksi → 422 dengan pesan. Bobot tidak valid → 422. CR > 0,1 → 200, `valid: false`.
+  - C5/C6 divalidasi `StrictInt` 1–5: `"3"` dan `2.5` ditolak (422).
+  - Regex rupiah memakai batas kata (`\brp\b|rupiah|\bribu|\bjuta`), karena regex polos `rp` akan menolak kata biasa seperti "terpasang".
+  - `progres.waktu_tahap` mencatat detik sejak job dibuat saat tiap status dimulai (untuk laporan lama tiap tahap).
+  - `buat_contoh_offline.py` (pembuat data offline mode Tempat contoh) ikut dihapus sebagai bagian mode demo. `evaluasi_rekomendasi.py` tidak dihapus karena tidak disebut di prompt; skrip ini sekarang tidak bisa jalan di branch `spk` (butuh `/api/demo`), dan sudah diberi catatan.
+  - Penyimpanan untuk evaluasi (`SIMPAN_HASIL_EVAL=1`) sekalian dipasang di `main.py`; skrip pembacanya dibuat di Tahap 7.
+- Pertanyaan/masalah: tidak ada.
