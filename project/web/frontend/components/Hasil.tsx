@@ -290,12 +290,19 @@ export default function Hasil({ jobId, hasil, onKembali }: { jobId: string; hasi
               </Card>
               <DaftarUlasan hasil={hasil} aspek={aspekAktif} onAspek={setAspekAktif} />
             </div>
-            <aside className="flex flex-col gap-4 lg:sticky lg:top-[4.5rem]">
+            {/* Layar lebar: kolom samping menempel dan punya gulir sendiri (tidak ikut halaman). */}
+            <aside
+              aria-label="Pengaturan dan ringkasan"
+              className="flex flex-col gap-4 lg:sticky lg:top-[4.5rem] lg:-mx-1 lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:px-1 lg:pb-2"
+            >
               <Kartu label="Fokus usaha" jeda={60}>
-                <PengaturBobot state={bobot} onUbah={setBobot} hasilBobot={peringkat?.bobot ?? null} />
-                {peringkat && !peringkat.valid && (
-                  <p className="mt-3 text-sm text-neg-ink">Urutan di samping masih memakai penilaian sebelumnya.</p>
-                )}
+                {/* Layar sempit: isi Fokus usaha digulir di dalam kartu supaya tidak mendorong konten lain. */}
+                <div className="-mx-1 max-h-[70dvh] overflow-y-auto overscroll-contain px-1 lg:max-h-none lg:overflow-visible">
+                  <PengaturBobot state={bobot} onUbah={setBobot} hasilBobot={peringkat?.bobot ?? null} />
+                  {peringkat && !peringkat.valid && (
+                    <p className="mt-3 text-sm text-neg-ink">Urutan di samping masih memakai penilaian sebelumnya.</p>
+                  )}
+                </div>
               </Kartu>
               <Kartu label="Sentimen per aspek" jeda={80}>
                 <GrafikAspek hasil={hasil} aktif={aspekAktif} onPilih={setAspekAktif} />
