@@ -88,19 +88,55 @@ function Ringkas({ hasil }: { hasil: TipeHasil }) {
   );
 }
 
+/* ---------- isian pemilik di browser (localStorage) ---------- */
+
+interface Isian {
+  layar: "penilaian" | "hasil";
+  nilai: NilaiAksi;
+  dihapus: string[];
+  tambahan: AksiTambahan[];
+  bobot: StateBobot;
+}
+
+const KUNCI_ISIAN = (jobId: string) => `oelas-spk:isian:${jobId}`;
+
+/** Bisa gagal (mode privat, penyimpanan diblokir): halaman tetap jalan dengan nilai awal. */
+function bacaIsian(jobId: string): Isian | null {
+  try {
+    const teks = window.localStorage.getItem(KUNCI_ISIAN(jobId));
+    return teks ? (JSON.parse(teks) as Isian) : null;
+  } catch {
+    return null;
+  }
+}
+
+function simpanIsian(jobId: string, isian: Isian) {
+  try {
+    window.localStorage.setItem(KUNCI_ISIAN(jobId), JSON.stringify(isian));
+  } catch {
+    // penyimpanan tidak tersedia; isian hanya hilang saat refresh
+  }
+}
+
 /* ---------- wadah state: penilaian -> hasil ---------- */
 
 export default function Hasil({ jobId, hasil, onKembali }: { jobId: string; hasil: TipeHasil; onKembali: () => void }) {
   const kandidat = useMemo(() => hasil.kandidat.isi?.aksi ?? [], [hasil]);
   const bisaDinilai = hasil.kandidat.status === "ok" && kandidat.length > 0;
 
-  const [layar, setLayar] = useState<"penilaian" | "hasil">("penilaian");
-  const [nilai, setNilai] = useState<NilaiAksi>(() =>
-    Object.fromEntries(kandidat.map((a) => [a.id, { c5: a.c5_awal, c6: a.c6_awal }])),
-  );
-  const [dihapus, setDihapus] = useState<string[]>([]);
-  const [tambahan, setTambahan] = useState<AksiTambahan[]>([]);
-  const [bobot, setBobot] = useState<StateBobot>({ preset: PRESET_AWAL, atur: null });
+  // Isian pemilik disimpan di browser per analisis, supaya refresh tidak menghapusnya.
+  const [tersimpan] = useState(() => bacaIsian(jobId));
+  const [layar, setLayar] = useState<"penilaian" | "hasil">(tersimpan?.layar ?? "penilaian");
+  const [nilai, setNilai] = useState<NilaiAksi>(() => ({
+    ...Object.fromEntries(kandidat.map((a) => [a.id, { c5: a.c5_awal, c6: a.c6_awal }])),
+    ...Object.fromEntries(Object.entries(tersimpan?.nilai ?? {}).filter(([id]) => kandidat.some((a) => a.id === id))),
+  }));
+  const [dihapus, setDihapus] = useState<string[]>(tersimpan?.dihapus ?? []);
+  const [tambahan, setTambahan] = useState<AksiTambahan[]>(tersimpan?.tambahan ?? []);
+  const [bobot, setBobot] = useState<StateBobot>(tersimpan?.bobot ?? { preset: PRESET_AWAL, atur: null });
+  useEffect(() => {
+    simpanIsian(jobId, { layar, nilai, dihapus, tambahan, bobot });
+  }, [jobId, layar, nilai, dihapus, tambahan, bobot]);
 
   const [peringkat, setPeringkat] = useState<HasilPeringkat | null>(null);
   // Urutan valid terakhir: kalau penilaian sementara bertentangan (CR > 0,1), layar hasil tetap

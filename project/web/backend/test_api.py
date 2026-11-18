@@ -35,6 +35,13 @@ def _hasil():
                                                  "catatan_validasi": []}}}
 
 
+@pytest.fixture(autouse=True)
+def folder_job(tmp_path, monkeypatch):
+    """File job ditulis ke folder sementara, bukan backend/tmp/jobs."""
+    monkeypatch.setattr(main, "FOLDER_JOB", tmp_path / "jobs")
+    return tmp_path / "jobs"
+
+
 @pytest.fixture
 def job_id():
     jid = main._buat_job("analisis")
@@ -157,3 +164,29 @@ def test_validasi_rencana_lolos_dan_urut_masukan():
 def test_validasi_rencana_ditolak(rencana):
     with pytest.raises(llm.GagalLLM):
         llm.validasi_rencana(json.dumps({"rencana": rencana}), MASUKAN_RENCANA)
+
+
+# ---------- job tersimpan ke file (tetap ada setelah backend dinyalakan ulang) ----------
+
+def test_job_dimuat_ulang_dari_file_setelah_restart(job_id, folder_job):
+    client.post("/api/peringkat", json={"job_id": job_id, "bobot": {"preset": "kejar_rating"}})
+    assert (folder_job / f"{job_id}.json").exists()
+    assert (folder_job / f"{job_id}.penilaian.json").exists()
+    main.JOBS.clear()   # seperti backend baru dinyalakan ulang
+    r = client.get(f"/api/job/{job_id}")
+    assert r.status_code == 200 and r.json()["status"] == "menunggu_penilaian"
+    assert r.json()["hasil"]["tempat"]["nama"] == "Warung Uji"
+    main.JOBS.clear()
+    # isian terakhir ikut dimuat, jadi rencana bisa diminta tanpa menghitung ulang
+    assert main._ambil_job(job_id)["penilaian_terakhir"]["aksi"]
+
+
+def test_job_belum_selesai_tidak_disimpan(folder_job):
+    jid = main._buat_job("analisis")
+    main._perbarui(jid, "scraping")
+    assert not (folder_job / f"{jid}.json").exists()
+
+
+@pytest.mark.parametrize("jid", ["../../etc", "abc", "ZZZZZZZZZZZZ", "0123456789abX"])
+def test_id_aneh_ditolak(jid):
+    assert client.get(f"/api/job/{jid}").status_code == 404

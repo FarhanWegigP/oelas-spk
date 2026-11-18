@@ -162,7 +162,7 @@ Minimal `MIN_AKSI = 3` aksi; kurang dari itu `/api/peringkat` membalas 422.
 | `POST /api/rencana` `{job_id, aksi_teratas: [1-3 id]}` | job latar rencana rinci → `{job_id}` |
 | `GET /api/chrome`, `GET /api/sehat` | tidak berubah |
 
-Status job analisis: `antre → scraping → menyaring → melabeli → menghitung_kriteria → menyusun_aksi → menunggu_penilaian | gagal`. Job rencana: `antre → merinci → selesai | gagal`. Job disimpan di memori (`MAKS_JOB_TERSIMPAN = 50`); job latar berjalan satu per satu (`kunci_kerja`).
+Status job analisis: `antre → scraping → menyaring → melabeli → menghitung_kriteria → menyusun_aksi → menunggu_penilaian | gagal`. Job rencana: `antre → merinci → selesai | gagal`. Job disimpan di memori (`MAKS_JOB_TERSIMPAN = 50`) dan, setelah mencapai status akhir, juga sebagai file JSON di `backend/tmp/jobs/<job_id>.json` (tidak di-commit; isian pemilik terakhir di `<job_id>.penilaian.json`). Kalau job tidak ada di memori (mis. backend dinyalakan ulang), file dibaca lagi (`main._ambil_job`); id harus 12 karakter hex. File lebih tua dari `SIMPAN_JOB_HARI = 30` hari dibuang saat startup. Job latar berjalan satu per satu (`kunci_kerja`).
 
 `hasil` analisis berisi: `tempat`, `periode_bulan`, `scraping`, `jumlah` (diambil/lolos/dibuang), `rating`, `rentang`, `ringkasan` (proporsi + `kutipan` per aspek), `cukup_data`, `kriteria` (C1–C4 + nilai mentah + `penanda`), `baseline`, `kandidat` (`status`, `isi.ringkasan`, `isi.aksi[]` dengan `c5_awal`/`c6_awal`, `isi.kekuatan`, `isi.catatan_validasi`, `model`, `pesan`), `peringatan`, dan `ulasan` (teks, rating, tanggal relatif, umur, label; tanpa identitas pengulas).
 
@@ -207,7 +207,7 @@ Mengikuti sistem desain Oelas (`catatan_sistem_web.md` bagian 8): satu aksen bir
 | Penilaian | sentimen per aspek; keluhan per aspek dalam kalimat awam (C1, C3 sebagai persen paruh awal vs akhir, C4 dalam bintang); aksi per aspek dengan pilihan Biaya dan Tenaga/waktu 1–5 + tooltip rubrik, hapus/kembalikan, tambah aksi sendiri; fokus usaha (Seimbang / Kejar rating (bawaan) / Hemat biaya); "Atur sendiri" 8 slider; tombol "Lihat urutan aksi" (nonaktif kalau CR > 0,1 atau aksi < 3) | `Penilaian.tsx`, `PengaturBobot.tsx`, `PilihanNilai.tsx` |
 | Hasil | urutan aksi (skor 0–100, "Rekomendasi kuat"/"Tergantung prioritasmu", grafik alasan 6 batang, C5/C6 bisa diubah); rencana untuk 3 teratas (skeleton saat disusun); terlipat: Seberapa yakin, Detail perhitungan (perbandingan dengan baseline tidak ditampilkan di web, tetap ada di keluaran API dan `evaluasi_spk.py`); daftar ulasan; panel samping fokus usaha + sentimen | `Hasil.tsx` (wadah state), `Peringkat.tsx`, `RencanaRinci.tsx`, `DaftarUlasan.tsx` |
 
-Setiap perubahan isian memanggil `/api/peringkat` lagi (debounce `JEDA_HITUNG_MS = 300`); jawaban untuk isian lama diabaikan. Kalau perubahan slider di layar hasil membuat penilaian bertentangan, urutan valid terakhir tetap tampil dengan catatan.
+Refresh tidak menghilangkan hasil: id analisis disimpan di alamat halaman (`?job=<id>`) dan isian pemilik (biaya, tenaga, aksi dihapus/tambahan, fokus usaha, layar) di `localStorage` browser dengan kunci `oelas-spk:isian:<id>`. Setiap perubahan isian memanggil `/api/peringkat` lagi (debounce `JEDA_HITUNG_MS = 300`); jawaban untuk isian lama diabaikan. Kalau perubahan slider di layar hasil membuat penilaian bertentangan, urutan valid terakhir tetap tampil dengan catatan.
 
 ---
 
@@ -231,4 +231,4 @@ Tes: dari `project\web\backend`, `..\..\.venv-web\Scripts\python -m pytest -q` (
 - C5–C6 subjektif. Nilai awal Level 2a/2b preset baru dibuat peneliti (belum dari pemilik UMKM atau pakar).
 - EWM kurang stabil pada sedikit alternatif (4–10 aksi), karena itu hanya dipakai sebagai pembanding.
 - Aturan seri TOPSIS (selisih < 0,001) bisa mengubah posisi aksi yang skornya hampir sama (lihat bagian 6).
-- Keterbatasan teknis Oelas tetap berlaku: scraping bergantung pada sesi login admin dan struktur halaman Maps, satu job latar dalam satu waktu (job rencana ikut antre di belakang scraping pengguna lain), job dan cache di memori, server laptop, ulasan dipotong 128 token, hasil LLM bisa sedikit berbeda antar-panggilan.
+- Keterbatasan teknis Oelas tetap berlaku: scraping bergantung pada sesi login admin dan struktur halaman Maps, satu job latar dalam satu waktu (job rencana ikut antre di belakang scraping pengguna lain), cache LLM di memori (job sudah disimpan ke file), server laptop, ulasan dipotong 128 token, hasil LLM bisa sedikit berbeda antar-panggilan.

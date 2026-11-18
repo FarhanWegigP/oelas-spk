@@ -15,6 +15,13 @@ type Tampilan =
   | { jenis: "hasil"; jobId: string; hasil: TipeHasil };
 
 const JEDA_POLLING = 2000;
+const PARAM_JOB = "job";
+
+function hapusParamJob() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete(PARAM_JOB);
+  window.history.replaceState(null, "", url);
+}
 const BATAS_GAGAL_POLLING = 8; // ±30 detik koneksi putus sebelum dianggap gagal
 
 export default function Aplikasi() {
@@ -64,6 +71,43 @@ export default function Aplikasi() {
       clearTimeout(pengatur);
     };
   }, [jobId]);
+
+  // Supaya refresh tidak menghilangkan hasil: id analisis disimpan di alamat halaman (?job=...).
+  // Saat halaman dibuka dengan ?job=, analisis itu dibuka lagi (backend menyimpan hasilnya ke file).
+  const pulihSelesai = useRef(false);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get(PARAM_JOB);
+    if (!id) {
+      pulihSelesai.current = true;
+      return;
+    }
+    api
+      .job(id)
+      .then((job) => {
+        pulihSelesai.current = true;
+        if (job.status === "menunggu_penilaian" && job.hasil) setTampilan({ jenis: "hasil", jobId: id, hasil: job.hasil });
+        else if (job.status === "gagal") {
+          hapusParamJob();
+          setTampilan({ jenis: "masukan", error: job.error ?? "Analisis gagal. Coba lagi." });
+        }
+        else setTampilan({ jenis: "proses", jobId: id, judul: job.progres.nama_tempat ?? "Tempat dari link Google Maps", job });
+      })
+      .catch((e: Error) => {
+        pulihSelesai.current = true;
+        hapusParamJob();
+        setTampilan({ jenis: "masukan", error: e.message });
+      });
+  }, []);
+
+  // Alamat halaman mengikuti tampilan: proses/hasil -> ?job=id, halaman awal -> tanpa parameter.
+  const idDiUrl = tampilan.jenis === "masukan" ? null : tampilan.jobId;
+  useEffect(() => {
+    if (!pulihSelesai.current) return;
+    const url = new URL(window.location.href);
+    if (idDiUrl) url.searchParams.set(PARAM_JOB, idDiUrl);
+    else url.searchParams.delete(PARAM_JOB);
+    if (url.href !== window.location.href) window.history.replaceState(null, "", url);
+  }, [idDiUrl]);
 
   // Pindah tampilan: kembali ke atas halaman
   useEffect(() => {

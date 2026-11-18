@@ -53,6 +53,12 @@ STATUS_AKHIR = ("selesai", "gagal", "menunggu_penilaian")
 # results/spk/<nama_tempat>.json untuk evaluasi_spk.py (tanpa identitas pengulas).
 FOLDER_EVAL = PROJECT_DIR / "results" / "spk"
 
+# Job yang sudah selesai disimpan sebagai file JSON supaya hasil tetap bisa dibuka setelah backend
+# dinyalakan ulang (tanpa database). backend/tmp/ tidak di-commit. Isinya tanpa identitas pengulas.
+FOLDER_JOB = BACKEND_DIR / "tmp" / "jobs"
+SIMPAN_JOB_HARI = 30                          # file job lebih tua dari ini dibuang saat startup
+POLA_JOB_ID = re.compile(r"^[0-9a-f]{12}$")   # id dari uuid4().hex[:12]; mencegah path aneh
+
 JOBS = {}
 kunci_jobs = threading.Lock()
 kunci_kerja = threading.Lock()   # hanya satu job latar (scraping/inferensi/rencana) pada satu waktu
@@ -60,6 +66,7 @@ kunci_kerja = threading.Lock()   # hanya satu job latar (scraping/inferensi/renc
 
 @asynccontextmanager
 async def lifespan(app):
+    _bersihkan_job_lama()
     pipeline.predict(["memuat model sekali saat startup"])   # model IndoBERT dimuat sekali
     print("[startup] model siap; kunci LLM tersedia:", llm.ada_kunci(), flush=True)
     yield
@@ -140,6 +147,74 @@ def _selesaikan(job_id, hasil=None, error=None, status="selesai"):
         job["hasil"], job["error"] = hasil, error
         job["status"] = "gagal" if error else status
         job["progres"].setdefault("waktu_tahap", {})[job["status"]] = round(time.time() - job["mulai"], 1)
+    _simpan_job(job_id)
+
+
+# ---------- simpan job ke file ----------
+
+KUNCI_SIMPAN = ("jenis", "status", "progres", "hasil", "error", "mulai", "induk")
+
+
+def _file_job(job_id, akhiran=""):
+    return FOLDER_JOB / f"{job_id}{akhiran}.json"
+
+
+def _tulis_json(path, data):
+    """Tulis ke file sementara dulu lalu ganti nama, supaya file tidak setengah jadi kalau terputus."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    sementara = path.with_suffix(".tmp")
+    sementara.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    os.replace(sementara, path)
+
+
+def _simpan_job(job_id):
+    """Simpan job yang sudah selesai (status akhir). Gagal menyimpan tidak membuat job gagal."""
+    try:
+        with kunci_jobs:
+            job = JOBS[job_id]
+            if job["status"] not in STATUS_AKHIR:
+                return
+            data = {k: job.get(k) for k in KUNCI_SIMPAN}
+        _tulis_json(_file_job(job_id), data)
+    except Exception as e:
+        print(f"[job {job_id}] gagal disimpan ke file: {type(e).__name__}: {e}", flush=True)
+
+
+def _simpan_penilaian(job_id, penilaian):
+    """Isian pemilik terakhir disimpan terpisah (kecil), dipakai /api/rencana setelah restart."""
+    try:
+        _tulis_json(_file_job(job_id, ".penilaian"), penilaian)
+    except Exception as e:
+        print(f"[job {job_id}] isian gagal disimpan: {type(e).__name__}: {e}", flush=True)
+
+
+def _ambil_job(job_id):
+    """Job dari memori; kalau tidak ada (mis. backend baru dinyalakan ulang), baca dari file."""
+    if not POLA_JOB_ID.match(job_id):
+        return None
+    with kunci_jobs:
+        if job_id in JOBS:
+            return JOBS[job_id]
+    try:
+        job = json.loads(_file_job(job_id).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    try:
+        job["penilaian_terakhir"] = json.loads(_file_job(job_id, ".penilaian").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        pass
+    with kunci_jobs:
+        return JOBS.setdefault(job_id, job)
+
+
+def _bersihkan_job_lama():
+    batas = time.time() - SIMPAN_JOB_HARI * 86400
+    for f in FOLDER_JOB.glob("*.json") if FOLDER_JOB.exists() else []:
+        try:
+            if f.stat().st_mtime < batas:
+                f.unlink()
+        except OSError:
+            pass
 
 
 def _scrape(job_id, url, periode_bulan):
@@ -280,19 +355,18 @@ def mulai_analisis(permintaan: PermintaanAnalisis):
 
 @app.get("/api/job/{job_id}")
 def lihat_job(job_id: str):
+    job = _ambil_job(job_id)
+    if job is None:
+        raise HTTPException(404, "Hasil analisis tidak ditemukan atau sudah dihapus. Silakan analisis ulang.")
     with kunci_jobs:
-        job = JOBS.get(job_id)
-        if job is None:
-            raise HTTPException(404, "Job tidak ditemukan (mungkin backend baru dinyalakan ulang).")
         return {"status": job["status"], "progres": dict(job["progres"]),
                 "hasil": job["hasil"], "error": job["error"]}
 
 
 def _job_analisis(job_id):
-    with kunci_jobs:
-        job = JOBS.get(job_id)
+    job = _ambil_job(job_id)
     if job is None or job["jenis"] != "analisis":
-        raise HTTPException(404, "Analisis tidak ditemukan (mungkin backend baru dinyalakan ulang).")
+        raise HTTPException(404, "Hasil analisis tidak ditemukan atau sudah dihapus. Silakan analisis ulang.")
     if job["status"] != "menunggu_penilaian" or not job["hasil"]:
         raise HTTPException(409, "Analisis belum selesai.")
     return job
@@ -339,6 +413,7 @@ def peringkat(permintaan: PermintaanPeringkat):
         with kunci_jobs:
             job["penilaian_terakhir"] = {"aksi": aksi, "bobot": permintaan.bobot}
             job["peringkat_terakhir"] = keluaran
+        _simpan_penilaian(permintaan.job_id, job["penilaian_terakhir"])
         _simpan_eval(permintaan.job_id)
     return keluaran
 
