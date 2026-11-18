@@ -22,7 +22,7 @@ import DaftarUlasan from "./DaftarUlasan";
 import GrafikAspek from "./GrafikAspek";
 import PengaturBobot, { type StateBobot } from "./PengaturBobot";
 import Penilaian, { KeluhanPerAspek, type NilaiAksi } from "./Penilaian";
-import { DetailPerhitungan, DibandingCaraLama, SeberapaYakin, UrutanAksi } from "./Peringkat";
+import { DetailPerhitungan, SeberapaYakin, UrutanAksi } from "./Peringkat";
 import RencanaRinci, { type StateRencana } from "./RencanaRinci";
 import { AngkaMuncul, Kartu, Lipat } from "./bagian";
 
@@ -279,9 +279,6 @@ export default function Hasil({ jobId, hasil, onKembali }: { jobId: string; hasi
                 <div className="divide-y divide-border">
                   <div className="py-2">
                     <SeberapaYakin peringkat={valid} />
-                  </div>
-                  <div className="py-2">
-                    <DibandingCaraLama peringkat={valid} />
                   </div>
                   <div className="py-2">
                     <DetailPerhitungan peringkat={valid} />

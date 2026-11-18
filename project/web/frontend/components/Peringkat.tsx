@@ -170,50 +170,6 @@ export function SeberapaYakin({ peringkat }: { peringkat: HasilPeringkatValid })
   );
 }
 
-export function DibandingCaraLama({ peringkat }: { peringkat: HasilPeringkatValid }) {
-  const b = peringkat.baseline;
-  const geser = b.paling_bergeser[0];
-  return (
-    <Lipat judul="Dibanding cara lama" pemicu="text-lg font-semibold text-foreground hover:text-primary">
-      <div className="flex flex-col gap-3 pt-2 pb-2">
-        <p className="text-base text-muted-foreground">
-          Cara lama hanya menghitung jumlah keluhan per aspek, jadi dua aksi untuk aspek yang sama selalu berada di posisi
-          yang sama. Cara baru ikut menimbang seberapa sering, tren, pengaruh ke rating, biaya, dan tenaga.
-        </p>
-        {geser && (
-          <p className="text-base">
-            Paling bergeser: &ldquo;{judul(peringkat, geser.id)}&rdquo;, dari posisi {geser.peringkat_baseline} ke{" "}
-            {geser.peringkat_s1}, terutama karena &ldquo;{LABEL_KONTRIBUSI[geser.pendorong].toLowerCase()}&rdquo;.
-          </p>
-        )}
-        <div className="overflow-x-auto">
-          <Table className="text-base tabular-nums">
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="pl-0">Aksi</TableHead>
-                <TableHead className="text-right whitespace-nowrap">Cara lama</TableHead>
-                <TableHead className="pr-0 text-right whitespace-nowrap">Urutan baru</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {peringkat.peringkat.map((r) => (
-                <TableRow key={r.id}>
-                  <TableCell className="max-w-72 pl-0 whitespace-normal">{judul(peringkat, r.id)}</TableCell>
-                  <TableCell className="text-right">{b.peringkat[r.id]}</TableCell>
-                  <TableCell className="pr-0 text-right font-semibold">{r.peringkat}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Sama di 3 besar: {b.jumlah_irisan_3_besar} aksi. Kemiripan urutan (Spearman): {f3(b.spearman)}.
-        </p>
-      </div>
-    </Lipat>
-  );
-}
-
 export function DetailPerhitungan({ peringkat }: { peringkat: HasilPeringkatValid }) {
   const w = peringkat.bobot;
   const m = peringkat.matriks;

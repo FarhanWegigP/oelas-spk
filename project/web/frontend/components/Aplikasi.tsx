@@ -5,7 +5,7 @@ import { api, type Hasil as TipeHasil, type Job } from "@/lib/api";
 import FormMasukan, { type Permintaan } from "./FormMasukan";
 import Hasil from "./Hasil";
 import StatusProses from "./StatusProses";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import LogoOelas from "./Logo";
 
@@ -116,19 +116,6 @@ export default function Aplikasi() {
           </button>
 
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
-            <a
-              href="#contoh-hasil"
-              onClick={(e) => {
-                e.preventDefault();
-                pergiKe("contoh-hasil");
-              }}
-              className={cn(
-                buttonVariants({ variant: "ghost", size: "lg" }),
-                "hidden h-10 px-3 text-base text-muted-foreground hover:text-foreground sm:inline-flex",
-              )}
-            >
-              Contoh hasil
-            </a>
             <Button size="lg" onClick={() => pergiKe("mulai")} className="h-10 px-4 text-base font-semibold">
               Analisis tempat
             </Button>
