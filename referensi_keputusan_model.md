@@ -31,6 +31,7 @@ Catatan: sebagian besar paper hanya dibaca abstrak/halaman jurnalnya, belum teks
 | K12 | Model dasar `indobert-base-p1` | 1 | ⚠️ paper lebih tua dari 5 tahun |
 | K13 | Pemilihan 5 aspek umum | 6 | ✅ (lewat irisan aspek per domain + SERVQUAL) |
 | K14 | Empat kelas per aspek | 6 | ✅ tidak langsung; rujukan paling persis terbit 2020 |
+| K15 | (Web) Pemilihan contoh ulasan negatif untuk LLM rekomendasi | 2 | ⚠️ paper lebih tua dari 5 tahun (karya klasik) |
 
 ---
 
@@ -194,6 +195,35 @@ Skema ini adalah gabungan dua tugas yang umum dalam ABSA: **deteksi aspek** (dis
 
 ---
 
+## K15 — (Web) Pemilihan contoh ulasan negatif untuk LLM rekomendasi
+
+Ditambahkan 15 November 2026. Keputusan ini ada di sisi web (`project/web/backend/pipeline.py`, fungsi `pilih_contoh_negatif`), bukan di model.
+
+**Masalah:** LLM rekomendasi hanya menerima persentase per aspek dan beberapa kutipan ulasan negatif. Cara lama mengambil 3 ulasan negatif **terbaru** per aspek. Kutipan itu sering kurang mewakili, misalnya ulasan ★5 yang hampir seluruhnya memuji.
+
+**Keputusan:** per aspek dipilih 5 kutipan.
+1. Kandidat: ulasan berlabel negatif untuk aspek itu, minimal 5 kata.
+2. Urutan: rating terendah dulu, lalu teks lebih panjang (preferensi panjang dibatasi 80 kata).
+3. Anti-kembar: kandidat yang terlalu mirip dengan kutipan yang sudah dipilih (Jaccard kata > 0,35) dilewati; slot kosong diisi dari kandidat yang dilewati.
+4. Untuk input LLM, tiap kutipan dipotong maksimal 80 kata (batas token per menit Groq). Dashboard tetap menampilkan teks lengkap.
+
+Persentase per aspek tetap dihitung dari **semua** ulasan; yang berubah hanya kutipan.
+
+| Referensi | Indeks | Dipakai untuk |
+|---|---|---|
+| ⚠️ Lappas, T., Crovella, M., & Terzi, E. (2012). Selecting a Characteristic Set of Reviews. *Proceedings of the 18th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD '12)*, 832–840. **DOI: 10.1145/2339530.2339663** | Prosiding ACM (Scopus); terbit 2012 | Memilih sedikit ulasan yang tetap mewakili sebaran opini keseluruhan. Dasar gagasan bahwa kutipan untuk LLM harus *mewakili*, bukan sekadar terbaru. PDF: https://cs-web.bu.edu/fac/crovella/paper-archive/kdd12-reviews.pdf |
+| ⚠️ Carbonell, J., & Goldstein, J. (1998). The Use of MMR, Diversity-Based Reranking for Reordering Documents and Producing Summaries. *Proceedings of the 21st Annual International ACM SIGIR Conference (SIGIR '98)*, 335–336. **DOI: 10.1145/290941.291025** | Prosiding ACM (Scopus); terbit 1998 | *Maximal Marginal Relevance*: pilih item yang relevan tetapi tidak mirip dengan item yang sudah dipilih. Dasar langkah anti-kembar. |
+| Tsaparas, P., Ntoulas, A., & Terzi, E. (2011). Selecting a Comprehensive Set of Reviews. *KDD '11*. | Prosiding ACM; terbit 2011 | (Opsional) Pemilihan ulasan berdasarkan cakupan aspek. *DOI belum dicek.* |
+
+**Hasil percobaan (dijalankan 15 November 2026, data demo Warung Kopi Klotok dan Ayam Pedas Artomoro):**
+- **Cara lama (3 terbaru):** banyak kutipan berasal dari ulasan ★4–5 yang dominan memuji.
+- **Opsi "beragam/mewakili" murni** (TF-IDF + *facility location*, gagasan Lappas dkk.) **gagal**: yang terpilih ulasan sangat panjang (150–290 kata) berating ★4–5, dan kemiripan antar-ulasan sangat rendah (cakupan rata-rata ±0,08–0,10). Ulasan Indonesia informal tidak bisa dikelompokkan dengan baik berdasarkan kata pada tingkat ulasan utuh.
+- **Pilihan akhir (rating rendah + anti-kembar)** menghasilkan kutipan keluhan yang jelas, misalnya "ada telur lalatnya", "order ngga dilayani sama karyawan". Rencana aksi Ayam Pedas Artomoro naik dari 3 aspek (2 aksi dibuang validasi karena kutipan tidak cocok) menjadi 5 aspek. Pada Warung Kopi Klotok, 4 dari 5 aspek lolos validasi (aksi `lokasi` dibuang karena kutipan LLM tidak cocok dengan input).
+
+**Keterbatasan (untuk laporan):** pemilihan berbasis rating bisa mengangkat keluhan ekstrem yang jarang terjadi. Pengelompokan keluhan per kalimat per aspek (misalnya dengan embedding kalimat) adalah pengembangan lanjutan.
+
+---
+
 ## Daftar kendala
 
 1. **K10 (multi-seed):** tidak ada referensi yang memenuhi kriteria. Pilih opsi (a) atau (b) di bagian K10.
@@ -205,3 +235,4 @@ Skema ini adalah gabungan dua tugas yang umum dalam ABSA: **deteksi aspek** (dis
 7. **Sebagian besar sumber baru dibaca abstraknya.** Buka teks lengkapnya sebelum mengutip angka atau klaim spesifik.
 8. **K14:** rujukan yang paling persis untuk kelas `none` (Azhar & Khodra) dan skema per-aspek (IndoNLU) sama-sama terbit 2020. Rujukan ≤5 tahun hanya mendukung secara tidak langsung (deteksi aspek + 3 polaritas).
 9. **K13:** judul dan penulis paper *Electronic Markets* (2022) belum terverifikasi.
+10. **K15:** kedua rujukan utama lebih tua dari 5 tahun. Keduanya karya klasik yang menjadi asal metodenya, jadi tetap dipakai dengan catatan.

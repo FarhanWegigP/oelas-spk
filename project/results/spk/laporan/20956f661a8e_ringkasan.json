@@ -1,0 +1,226 @@
+{
+ "job_id": "20956f661a8e",
+ "tempat": {
+  "nama": "Dunia Fantasi",
+  "kategori": "Taman Hiburan"
+ },
+ "periode_bulan": null,
+ "scraping": {
+  "berhenti_karena": "ulasan_habis",
+  "catatan": ""
+ },
+ "jumlah": {
+  "diambil": 670,
+  "lolos": 191,
+  "dibuang": {
+   "kosong": 416,
+   "kurang_3_kata": 42,
+   "bukan_indonesia": 21,
+   "duplikat": 0
+  }
+ },
+ "rating": {
+  "rata2": 4.68,
+  "jumlah_berating": 670,
+  "distribusi": {
+   "1": 24,
+   "2": 12,
+   "3": 16,
+   "4": 53,
+   "5": 565
+  }
+ },
+ "rentang": {
+  "T_hari": 60,
+  "batas_hari": 90,
+  "umur_terlama": 60,
+  "jumlah_bertanggal": 191,
+  "periode_bulan": null
+ },
+ "aspek_cukup_data": [
+  "kualitas",
+  "harga",
+  "pelayanan",
+  "fasilitas",
+  "lokasi"
+ ],
+ "llm": {
+  "status": "ok",
+  "model": "groq/openai/gpt-oss-120b",
+  "jumlah_aksi": 10,
+  "catatan_validasi": [],
+  "jumlah_kekuatan": 3
+ },
+ "isian_pemilik": {
+  "bobot": {
+   "preset": "kejar_rating"
+  },
+  "c5c6_diubah": [],
+  "aksi_tambahan": [],
+  "dihapus": []
+ },
+ "bobot": {
+  "global": [
+   0.208192362601833,
+   0.12019991659139245,
+   0.07147129801660876,
+   0.35013642279016577,
+   0.16666666666666666,
+   0.08333333333333333
+  ],
+  "lokal": {
+   "level1": [
+    0.75,
+    0.25
+   ],
+   "level2a": [
+    0.277589816802444,
+    0.16026655545518995,
+    0.09529506402214502,
+    0.46684856372022104
+   ],
+   "level2b": [
+    0.6666666666666666,
+    0.3333333333333333
+   ]
+  },
+  "CR": 0.011473026456693411
+ },
+ "bobot_ewm": [
+  0.19033136940498654,
+  0.3022910514772899,
+  0.0,
+  0.15117857268782317,
+  0.1780995032149502,
+  0.1780995032149502
+ ],
+ "spearman": {
+  "S1": 1.0,
+  "S2": 0.806060606060606,
+  "S3": 1.0,
+  "S4": 0.47878787878787876,
+  "S5": 0.8787878787878788
+ },
+ "perturbasi": {
+  "jumlah_variasi": 12,
+  "peringkat_1_s1": "A6",
+  "jumlah_peringkat_1_sama": 12
+ },
+ "perturbasi_variasi": [
+  {
+   "kriteria": "C1",
+   "faktor": 1.2,
+   "peringkat_1": "A6",
+   "spearman": 0.9878787878787879
+  },
+  {
+   "kriteria": "C1",
+   "faktor": 0.8,
+   "peringkat_1": "A6",
+   "spearman": 1.0
+  },
+  {
+   "kriteria": "C2",
+   "faktor": 1.2,
+   "peringkat_1": "A6",
+   "spearman": 1.0
+  },
+  {
+   "kriteria": "C2",
+   "faktor": 0.8,
+   "peringkat_1": "A6",
+   "spearman": 1.0
+  },
+  {
+   "kriteria": "C3",
+   "faktor": 1.2,
+   "peringkat_1": "A6",
+   "spearman": 1.0
+  },
+  {
+   "kriteria": "C3",
+   "faktor": 0.8,
+   "peringkat_1": "A6",
+   "spearman": 1.0
+  },
+  {
+   "kriteria": "C4",
+   "faktor": 1.2,
+   "peringkat_1": "A6",
+   "spearman": 1.0
+  },
+  {
+   "kriteria": "C4",
+   "faktor": 0.8,
+   "peringkat_1": "A6",
+   "spearman": 0.9878787878787879
+  },
+  {
+   "kriteria": "C5",
+   "faktor": 1.2,
+   "peringkat_1": "A6",
+   "spearman": 1.0
+  },
+  {
+   "kriteria": "C5",
+   "faktor": 0.8,
+   "peringkat_1": "A6",
+   "spearman": 1.0
+  },
+  {
+   "kriteria": "C6",
+   "faktor": 1.2,
+   "peringkat_1": "A6",
+   "spearman": 1.0
+  },
+  {
+   "kriteria": "C6",
+   "faktor": 0.8,
+   "peringkat_1": "A6",
+   "spearman": 1.0
+  }
+ ],
+ "rekomendasi_kuat": [
+  "A6",
+  "A8"
+ ],
+ "kriteria_konstan": [
+  "C3"
+ ],
+ "baseline": {
+  "spearman": 0.8370221386594625,
+  "irisan_3_besar": [
+   "A5",
+   "A6",
+   "A8"
+  ],
+  "paling_bergeser": [
+   {
+    "id": "A1",
+    "peringkat_baseline": 5,
+    "peringkat_s1": 8,
+    "selisih": -3,
+    "pendorong": "C4"
+   },
+   {
+    "id": "A3",
+    "peringkat_baseline": 7,
+    "peringkat_s1": 4,
+    "selisih": 3,
+    "pendorong": "C4"
+   }
+  ],
+  "aspek_terpisah": [
+   "harga",
+   "fasilitas"
+  ]
+ },
+ "waktu_tahap_detik": {
+  "scraping": 0.0,
+  "menyaring": 293.7,
+  "melabeli": 294.5,
+  "menghitung_kriteria": 304.2,
+  "menyusun_aksi": 304.2,
+  "menunggu_penilaian": 310.6
+ }
+}

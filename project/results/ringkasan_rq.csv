@@ -1,0 +1,6 @@
+rq,pembanding,selisih,batas_std,kesimpulan
+RQ1,Model A - Baseline (Test-Maps),0.103032577348657,0.017577891419174388,IndoBERT lebih baik dari baseline
+RQ2,Model B - Model A (Test-Maps),-0.007539395666761539,0.017577891419174388,tidak ada perbedaan berarti
+RQ3,Baseline: rata-rata domain Maps - laundry,0.07543930229209189,,turun
+RQ3,Model A: rata-rata domain Maps - laundry,0.09044276633657422,,turun
+RQ3,Model B: rata-rata domain Maps - laundry,0.06441112571578334,,turun

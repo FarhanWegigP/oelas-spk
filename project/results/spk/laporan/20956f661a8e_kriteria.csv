@@ -1,0 +1,6 @@
+aspek,cukup_data,M,N,M1,N1,M2,N2,persen_positif,persen_netral,persen_negatif,C1,C2,selisih_tren,C3,R_plus,R_minus,C4,penanda
+kualitas,True,152,11,0,0,152,11,90.1,2.6,7.2,0.0724,11,,0.5,4.709,3.818,0.891,tren_belum_bisa_dihitung
+harga,True,20,5,0,0,20,5,75.0,0.0,25.0,0.25,5,,0.5,4.867,2.6,2.2667,tren_belum_bisa_dihitung
+pelayanan,True,50,33,0,0,50,33,32.0,2.0,66.0,0.66,33,,0.5,4.941,2.818,2.123,tren_belum_bisa_dihitung
+fasilitas,True,53,14,0,0,53,14,73.6,0.0,26.4,0.2642,14,,0.5,4.769,2.929,1.8407,tren_belum_bisa_dihitung
+lokasi,True,6,3,0,0,6,3,50.0,0.0,50.0,0.5,3,,0.5,3.667,4.667,0.0,tren_belum_bisa_dihitung

@@ -1,0 +1,229 @@
+{
+ "job_id": "9ca773268323",
+ "tempat": {
+  "nama": "Dunia Fantasi",
+  "kategori": "Taman Hiburan"
+ },
+ "periode_bulan": 12,
+ "scraping": {
+  "berhenti_karena": "rem_waktu",
+  "catatan": "Batas waktu 5 menit tercapai. Dipakai 650 ulasan terbaru yang sempat terambil. Tanggal ulasan di Google Maps bersifat relatif, jadi batas periode hanya perkiraan."
+ },
+ "jumlah": {
+  "diambil": 650,
+  "lolos": 187,
+  "dibuang": {
+   "kosong": 401,
+   "kurang_3_kata": 41,
+   "bukan_indonesia": 21,
+   "duplikat": 0
+  }
+ },
+ "rating": {
+  "rata2": 4.68,
+  "jumlah_berating": 650,
+  "distribusi": {
+   "1": 24,
+   "2": 10,
+   "3": 15,
+   "4": 52,
+   "5": 549
+  }
+ },
+ "rentang": {
+  "T_hari": 60,
+  "batas_hari": 30.0,
+  "umur_terlama": 60,
+  "jumlah_bertanggal": 187,
+  "periode_bulan": 12
+ },
+ "aspek_cukup_data": [
+  "kualitas",
+  "harga",
+  "pelayanan",
+  "fasilitas",
+  "lokasi"
+ ],
+ "llm": {
+  "status": "ok",
+  "model": "groq/openai/gpt-oss-120b",
+  "jumlah_aksi": 9,
+  "catatan_validasi": [
+   "aksi lokasi dibuang: tidak ada kutipan yang cocok dengan input ('Pasang papan petunjuk parkir jelas')",
+   "aspek lokasi hanya mendapat 1 aksi yang valid"
+  ],
+  "jumlah_kekuatan": 3
+ },
+ "isian_pemilik": {
+  "bobot": {
+   "preset": "kejar_rating"
+  },
+  "c5c6_diubah": [
+   "A3"
+  ],
+  "aksi_tambahan": [],
+  "dihapus": []
+ },
+ "bobot": {
+  "global": [
+   0.208192362601833,
+   0.12019991659139245,
+   0.07147129801660876,
+   0.35013642279016577,
+   0.16666666666666666,
+   0.08333333333333333
+  ],
+  "lokal": {
+   "level1": [
+    0.75,
+    0.25
+   ],
+   "level2a": [
+    0.277589816802444,
+    0.16026655545518995,
+    0.09529506402214502,
+    0.46684856372022104
+   ],
+   "level2b": [
+    0.6666666666666666,
+    0.3333333333333333
+   ]
+  },
+  "CR": 0.011473026456693411
+ },
+ "bobot_ewm": [
+  0.15192236307111204,
+  0.1478463207964638,
+  0.12964938018782823,
+  0.06532346404187167,
+  0.07968808087127419,
+  0.4255703910314501
+ ],
+ "spearman": {
+  "S1": 1.0,
+  "S2": 0.8333333333333334,
+  "S3": 1.0,
+  "S4": 0.6166666666666667,
+  "S5": 0.6333333333333333
+ },
+ "perturbasi": {
+  "jumlah_variasi": 12,
+  "peringkat_1_s1": "A6",
+  "jumlah_peringkat_1_sama": 12
+ },
+ "perturbasi_variasi": [
+  {
+   "kriteria": "C1",
+   "faktor": 1.2,
+   "peringkat_1": "A6",
+   "spearman": 0.9666666666666667
+  },
+  {
+   "kriteria": "C1",
+   "faktor": 0.8,
+   "peringkat_1": "A6",
+   "spearman": 0.9833333333333333
+  },
+  {
+   "kriteria": "C2",
+   "faktor": 1.2,
+   "peringkat_1": "A6",
+   "spearman": 0.9833333333333333
+  },
+  {
+   "kriteria": "C2",
+   "faktor": 0.8,
+   "peringkat_1": "A6",
+   "spearman": 0.9833333333333333
+  },
+  {
+   "kriteria": "C3",
+   "faktor": 1.2,
+   "peringkat_1": "A6",
+   "spearman": 1.0
+  },
+  {
+   "kriteria": "C3",
+   "faktor": 0.8,
+   "peringkat_1": "A6",
+   "spearman": 1.0
+  },
+  {
+   "kriteria": "C4",
+   "faktor": 1.2,
+   "peringkat_1": "A6",
+   "spearman": 0.9666666666666667
+  },
+  {
+   "kriteria": "C4",
+   "faktor": 0.8,
+   "peringkat_1": "A6",
+   "spearman": 0.9666666666666667
+  },
+  {
+   "kriteria": "C5",
+   "faktor": 1.2,
+   "peringkat_1": "A6",
+   "spearman": 1.0
+  },
+  {
+   "kriteria": "C5",
+   "faktor": 0.8,
+   "peringkat_1": "A6",
+   "spearman": 0.9666666666666667
+  },
+  {
+   "kriteria": "C6",
+   "faktor": 1.2,
+   "peringkat_1": "A6",
+   "spearman": 1.0
+  },
+  {
+   "kriteria": "C6",
+   "faktor": 0.8,
+   "peringkat_1": "A6",
+   "spearman": 0.9833333333333333
+  }
+ ],
+ "rekomendasi_kuat": [
+  "A6",
+  "A5"
+ ],
+ "kriteria_konstan": [],
+ "baseline": {
+  "spearman": 0.5891883036371793,
+  "irisan_3_besar": [
+   "A5",
+   "A6"
+  ],
+  "paling_bergeser": [
+   {
+    "id": "A1",
+    "peringkat_baseline": 5,
+    "peringkat_s1": 9,
+    "selisih": -4,
+    "pendorong": "C4"
+   },
+   {
+    "id": "A4",
+    "peringkat_baseline": 7,
+    "peringkat_s1": 3,
+    "selisih": 4,
+    "pendorong": "C4"
+   }
+  ],
+  "aspek_terpisah": [
+   "kualitas",
+   "harga",
+   "fasilitas"
+  ]
+ },
+ "waktu_tahap_detik": {
+  "scraping": 0.0,
+  "menyaring": 305.0,
+  "melabeli": 306.1,
+  "menghitung_kriteria": 338.1,
+  "menyusun_aksi": 338.1,
+  "menunggu_penilaian": 342.9
+ }
+}

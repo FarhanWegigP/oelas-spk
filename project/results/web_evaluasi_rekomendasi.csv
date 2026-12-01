@@ -1,0 +1,7 @@
+tempat,status,model_llm,ulasan_diambil,ulasan_lolos,rata2_rating,aspek_cukup_data,aspek_prioritas_dikirim,aksi_lolos,aksi_dibuang_validasi,kutipan_total,kekuatan,urutan_aksi_sama_prioritas,detik
+Warung Kopi Klotok,ok,groq/openai/gpt-oss-120b,442,442,4.64,5,5,5,0,6,4,True,36.5
+Ayam Pedas Artomoro,ok,groq/openai/gpt-oss-120b,269,269,4.44,5,5,4,1,6,3,True,26.5
+Warung Makan Bakso - Sapen,ok,groq/openai/gpt-oss-120b,198,198,4.63,5,5,5,0,13,4,True,26.5
+Gudeg Koyor Yu’Par Imogiri,ok,groq/openai/gpt-oss-120b,48,48,2.79,5,5,4,0,8,1,True,4.2
+Rocket Chicken Nangka,ok,groq/openai/gpt-oss-20b,45,45,2.91,4,4,4,0,4,1,True,18.2
+Pecel Lele Lebay Kotagede(ꦥꦼꦕꦼꦭ꧀ꦭꦺꦭꦺꦊꦧꦪ꧀ꦏꦺꦴꦠꦒꦺꦣꦺ),ok,groq/openai/gpt-oss-120b,49,47,3.18,4,4,4,0,7,2,True,28.2

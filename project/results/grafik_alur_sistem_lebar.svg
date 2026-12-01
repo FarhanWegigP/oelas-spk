@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 350" role="img"
+  aria-label="Model ABSA dilatih dari data Kaggle yang dilabeli LLM dan divalidasi penulis, lalu model terbaik dipakai web Oelas untuk menyusun rencana aksi yang diperiksa terhadap data."
+  font-family="Cambria, Times New Roman, Liberation Serif, serif" font-size="12.5" fill="#1F2328">
+  <!-- Gaya C (paper method overview). Grid: node 116x46, pitch kolom 136 (pusat 110..926),
+       spine lapis atas y=95, lapis bawah y=275. Sumber angka: results/ringkasan_data.csv, labeled_final.csv. -->
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1F2328"/>
+    </marker>
+  </defs>
+  <rect width="1010" height="350" fill="#FFFFFF"/>
+
+  <!-- label lapis -->
+  <g font-weight="700" font-size="15" text-anchor="middle">
+    <text transform="translate(24,95) rotate(-90)" dy="0.35em">Penelitian model</text>
+    <text transform="translate(24,275) rotate(-90)" dy="0.35em">Sistem Oelas</text>
+  </g>
+  <line x1="44" y1="182" x2="995" y2="182" stroke="#1F2328" stroke-width="1.4" stroke-dasharray="7 5"/>
+
+  <!-- container bertingkat -->
+  <rect x="448" y="34" width="276" height="112" rx="8" fill="#FBF3E4" stroke="#C9B48A"/>
+  <text x="586" y="52" text-anchor="middle" font-weight="700">Pelabelan</text>
+  <rect x="448" y="214" width="412" height="112" rx="8" fill="#F1EDFA" stroke="#B5A8D6"/>
+  <text x="654" y="232" text-anchor="middle" font-weight="700">Rekomendasi</text>
+
+  <!-- node lapis atas -->
+  <g stroke="#3D4652" stroke-width="1" fill="#FFFFFF">
+    <rect x="52"  y="72" width="116" height="46" rx="6"/>
+    <rect x="188" y="72" width="116" height="46" rx="6"/>
+    <rect x="324" y="72" width="116" height="46" rx="6"/>
+    <rect x="460" y="72" width="116" height="46" rx="6"/>
+    <rect x="596" y="72" width="116" height="46" rx="6"/>
+    <rect x="732" y="72" width="116" height="46" rx="6"/>
+    <rect x="868" y="72" width="116" height="46" rx="6"/>
+  </g>
+  <!-- node lapis bawah -->
+  <g stroke="#3D4652" stroke-width="1" fill="#FFFFFF">
+    <rect x="52"  y="252" width="116" height="46" rx="6"/>
+    <rect x="188" y="252" width="116" height="46" rx="6"/>
+    <rect x="324" y="252" width="116" height="46" rx="6" stroke-dasharray="4 3"/>
+    <rect x="460" y="252" width="116" height="46" rx="6"/>
+    <rect x="596" y="252" width="116" height="46" rx="6"/>
+    <rect x="732" y="252" width="116" height="46" rx="6" fill="#DCE8FB" stroke="#2F5DA8" stroke-width="1.6"/>
+    <rect x="868" y="252" width="116" height="46" rx="6"/>
+  </g>
+
+  <!-- label node: baris 1 = kata kerja + objek, baris 2 = keterangan kecil -->
+  <g text-anchor="middle">
+    <text x="110" y="89">Gabung 6 dataset</text><text x="110" y="106" font-size="11" fill="#5B616B">Kaggle</text>
+    <text x="246" y="89">Bersihkan data</text><text x="246" y="106" font-size="11" fill="#5B616B">64.685 ulasan</text>
+    <text x="382" y="89">Ambil sampel</text><text x="382" y="106" font-size="11" fill="#5B616B">5.273 ulasan</text>
+    <text x="518" y="89">Label dengan LLM</text><text x="518" y="106" font-size="11" fill="#5B616B">5 aspek × 4 kelas</text>
+    <text x="654" y="89">Validasi 3 penulis</text><text x="654" y="106" font-size="11" fill="#5B616B">150 ulasan</text>
+    <text x="790" y="89">Bagi per tempat</text><text x="790" y="106" font-size="11" fill="#5B616B">latih, validasi, uji</text>
+    <text x="926" y="89">Latih dan uji</text><text x="926" y="106" font-size="11" fill="#5B616B">Baseline, A, B</text>
+
+    <text x="110" y="269">Masukkan link</text><text x="110" y="286" font-size="11" fill="#5B616B">Google Maps</text>
+    <text x="246" y="269">Ambil ulasan</text><text x="246" y="286" font-size="11" fill="#5B616B">maks. 1.000</text>
+    <text x="382" y="269">Label per aspek</text><text x="382" y="286" font-size="11" fill="#5B616B">IndoBERT</text>
+    <text x="518" y="269">Hitung prioritas</text><text x="518" y="286" font-size="11" fill="#5B616B">kode</text>
+    <text x="654" y="269">Susun rencana aksi</text><text x="654" y="286" font-size="11" fill="#5B616B">LLM</text>
+    <text x="790" y="269" font-weight="700">Validasi kutipan</text><text x="790" y="286" font-size="11" font-weight="700" fill="#2F5DA8">dan angka (kode)</text>
+    <text x="926" y="269">Tampilkan</text><text x="926" y="286" font-size="11" fill="#5B616B">dashboard</text>
+  </g>
+
+  <!-- panah alur utama -->
+  <g stroke="#1F2328" stroke-width="1.3" fill="none" marker-end="url(#a)">
+    <path d="M168,95 H186"/><path d="M304,95 H322"/><path d="M440,95 H458"/>
+    <path d="M576,95 H594"/><path d="M712,95 H730"/><path d="M848,95 H866"/>
+    <path d="M168,275 H186"/><path d="M304,275 H322"/><path d="M440,275 H458"/>
+    <path d="M576,275 H594"/><path d="M712,275 H730"/><path d="M848,275 H866"/>
+  </g>
+  <!-- model terbaik dipakai ulang di web (lintas lapis, putus-putus) -->
+  <path d="M926,118 V160 H382 V250" fill="none" stroke="#1F2328" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#a)"/>
+  <text x="654" y="174" font-size="12" font-style="italic" text-anchor="middle">model terbaik dipakai ulang</text>
+</svg>

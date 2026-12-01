@@ -1,0 +1,25 @@
+# Rahasia
+.env
+.env.*
+!.env.example
+
+# Lingkungan Python
+.venv/
+.venv-web/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data dan model (besar, tidak di-commit)
+project/data/
+project/models/
+planning/*.csv
+
+# Web
+node_modules/
+.next/
+project/web/backend/tmp/
+*.tsbuildinfo
+next-env.d.ts
+project/web/log/

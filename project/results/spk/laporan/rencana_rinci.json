@@ -1,0 +1,34 @@
+[
+ {
+  "job_id": "30e915f3d8c5",
+  "status": "ok",
+  "model": "groq/openai/gpt-oss-120b",
+  "aksi_teratas": [
+   "A6",
+   "A5",
+   "A4"
+  ],
+  "jumlah_langkah": [
+   3,
+   3,
+   3
+  ],
+  "lama_detik": 2.4
+ },
+ {
+  "job_id": "797f6932c784",
+  "status": "ok",
+  "model": "groq/openai/gpt-oss-120b",
+  "aksi_teratas": [
+   "A6",
+   "A5",
+   "A3"
+  ],
+  "jumlah_langkah": [
+   3,
+   3,
+   3
+  ],
+  "lama_detik": 2.2
+ }
+]

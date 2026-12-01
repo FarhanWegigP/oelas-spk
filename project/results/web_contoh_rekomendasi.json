@@ -1,0 +1,623 @@
+{
+ "Warung Kopi Klotok": {
+  "prioritas": [
+   {
+    "aspek": "pelayanan",
+    "disebut": 178,
+    "negatif": 0.466,
+    "positif": 0.534,
+    "skor": 82.95,
+    "urutan": 1
+   },
+   {
+    "aspek": "kualitas",
+    "disebut": 428,
+    "negatif": 0.152,
+    "positif": 0.825,
+    "skor": 65.06,
+    "urutan": 2
+   },
+   {
+    "aspek": "fasilitas",
+    "disebut": 282,
+    "negatif": 0.227,
+    "positif": 0.766,
+    "skor": 64.01,
+    "urutan": 3
+   },
+   {
+    "aspek": "lokasi",
+    "disebut": 128,
+    "negatif": 0.18,
+    "positif": 0.648,
+    "skor": 23.04,
+    "urutan": 4
+   },
+   {
+    "aspek": "harga",
+    "disebut": 146,
+    "negatif": 0.096,
+    "positif": 0.795,
+    "skor": 14.02,
+    "urutan": 5
+   }
+  ],
+  "rekomendasi": {
+   "status": "ok",
+   "isi": {
+    "ringkasan": "Warung Kopi Klotok mendapat banyak ulasan, dengan 442 komentar. Meskipun sebagian besar pujian ditujukan pada kualitas makanan, harga, dan fasilitas, terdapat keluhan signifikan terkait pelayanan, antrian panjang, serta masalah parkir dan lokasi.",
+    "aksi": [
+     {
+      "prioritas": 1,
+      "aspek": "pelayanan",
+      "masalah": "Pengunjung mengeluhkan antrian yang sangat panjang dan sikap staf yang terkesan terburu‑buruan serta kurang ramah.",
+      "aksi": "Terapkan sistem nomor antrean digital atau papan tulis yang menampilkan urutan, serta latih staf untuk menyapa pelanggan dengan senyum dan memberi informasi perkiraan waktu tunggu.",
+      "indikator": "Waktu tunggu rata‑rata turun menjadi <15 menit dan jumlah keluhan tentang sikap staf berkurang setengah dalam satu bulan.",
+      "dasar_ulasan": [
+       "Kesini karna nyokap yg ajak, antri nya gila, ampe bikin gua heran apa sih yg bikin antri banget kek gini, dan ternyata ga worth it"
+      ]
+     },
+     {
+      "prioritas": 2,
+      "aspek": "kualitas",
+      "masalah": "Beberapa menu, terutama telur, lodeh, dan pisang goreng, dianggap terlalu asin, hambar, atau tidak sesuai harapan rasa.",
+      "aksi": "Uji resep utama dengan 3‑5 pelanggan tetap, sesuaikan takaran garam dan bumbu, serta buat standar takaran bahan tertulis untuk staf dapur.",
+      "indikator": "Setidaknya 70% ulasan selanjutnya memberi nilai rasa ≥8/10 dalam satu bulan.",
+      "dasar_ulasan": [
+       "Telur dadar, tempe… semua asiinnn banget bagi lidahku.",
+       "Sayur lodeh cenderung kurang berasa bumbu dan telurnya hambar."
+      ]
+     },
+     {
+      "prioritas": 3,
+      "aspek": "fasilitas",
+      "masalah": "Pengunjung merasa area parkir tidak memadai dan kadang sulit menemukan tempat, serta ruang makan dalam terasa pengap.",
+      "aksi": "Tandai area parkir dengan petunjuk arah sederhana, sediakan satu atau dua tempat parkir tambahan bila memungkinkan, dan pasang kipas angin atau ventilasi tambahan di ruang indoor.",
+      "indikator": "Keluhan tentang parkir dan ventilasi berkurang 60% dalam dua minggu setelah perbaikan.",
+      "dasar_ulasan": [
+       "Parkirannya juga luas, namun saat weekend sering membludak pengunjungnya."
+      ]
+     },
+     {
+      "prioritas": 4,
+      "aspek": "lokasi",
+      "masalah": "Akses dari parkir ke area makan tidak jelas, menyebabkan kebingungan dan rasa frustrasi bagi pengunjung.",
+      "aksi": "Pasang papan petunjuk arah dari area parkir ke pintu masuk serta buat jalur pejalan kaki yang jelas dengan tanda warna.",
+      "indikator": "Tidak ada lagi keluhan tentang kebingungan arah parkir dalam tiga minggu pertama.",
+      "dasar_ulasan": [
+       "Untuk parkiran klo emang"
+      ]
+     },
+     {
+      "prioritas": 5,
+      "aspek": "harga",
+      "masalah": "Beberapa pelanggan merasa harga tidak sebanding dengan porsi atau kualitas, terutama untuk paket all‑you‑can‑eat.",
+      "aksi": "Tinjau kembali struktur harga paket, beri penjelasan jelas tentang apa saja yang termasuk, dan tawarkan promo diskon kecil pada hari sepi untuk meningkatkan persepsi nilai.",
+      "indikator": "Persentase ulasan negatif tentang harga turun menjadi <5% dalam satu bulan.",
+      "dasar_ulasan": [
+       "Semua dihitung paket ambil sepuasnya pdhal kan gak ambil paket itu cm 1x hrsnya cm 10rb ini dipukul rata byr 13.500"
+      ]
+     }
+    ],
+    "kekuatan": [
+     "kualitas: 82% ulasan menilai rasa dan menu positif",
+     "fasilitas: 77% ulasan memuji kebersihan dan ruang luas",
+     "harga: 80% ulasan menganggap harga terjangkau",
+     "lokasi: 65% ulasan menyukai pemandangan dan akses"
+    ],
+    "catatan_validasi": []
+   },
+   "model": "groq/openai/gpt-oss-120b",
+   "pesan": null
+  }
+ },
+ "Ayam Pedas Artomoro": {
+  "prioritas": [
+   {
+    "aspek": "pelayanan",
+    "disebut": 144,
+    "negatif": 0.507,
+    "positif": 0.493,
+    "skor": 73.01,
+    "urutan": 1
+   },
+   {
+    "aspek": "kualitas",
+    "disebut": 249,
+    "negatif": 0.289,
+    "positif": 0.699,
+    "skor": 71.96,
+    "urutan": 2
+   },
+   {
+    "aspek": "fasilitas",
+    "disebut": 124,
+    "negatif": 0.46,
+    "positif": 0.532,
+    "skor": 57.04,
+    "urutan": 3
+   },
+   {
+    "aspek": "lokasi",
+    "disebut": 76,
+    "negatif": 0.316,
+    "positif": 0.579,
+    "skor": 24.02,
+    "urutan": 4
+   },
+   {
+    "aspek": "harga",
+    "disebut": 80,
+    "negatif": 0.175,
+    "positif": 0.662,
+    "skor": 14.0,
+    "urutan": 5
+   }
+  ],
+  "rekomendasi": {
+   "status": "ok",
+   "isi": {
+    "ringkasan": "Ayam Pedas Artomoro mendapat banyak ulasan, dengan keluhan utama pada pelayanan, kualitas makanan, fasilitas, lokasi, dan harga. Persentase ulasan positif tertinggi pada kualitas dan harga, sementara pelayanan memiliki lebih banyak keluhan negatif.",
+    "aksi": [
+     {
+      "prioritas": 1,
+      "aspek": "pelayanan",
+      "masalah": "Staf melayani secara pilih‑pilih, tidak sopan, dan sering membuat pelanggan menunggu lama tanpa penjelasan.",
+      "aksi": "Buat SOP standar pelayanan yang mencakup salam, pencatatan order, dan waktu tunggu maksimal 10 menit; latih seluruh karyawan satu kali dalam seminggu dan pasang poster reminder di area kasir.",
+      "indikator": "Setelah 2 minggu, minimal 80% ulasan baru menyebut pelayanan cepat dan ramah dalam survei singkat.",
+      "dasar_ulasan": [
+       "Bad service banget, hanya krn penampilan B aja pas kesana, order ngga dilayani sama karyawan dan disuruh ngisi menu"
+      ]
+     },
+     {
+      "prioritas": 2,
+      "aspek": "kualitas",
+      "masalah": "Makanan kadang dingin, terdapat kontaminasi (telur lalat) dan porsi sayur serta lauk tidak konsisten.",
+      "aksi": "Terapkan checklist kebersihan dapur harian dan pastikan semua makanan disajikan hangat; beri pelatihan singkat tentang penanganan bahan mentah dan kontrol porsi.",
+      "indikator": "Tidak ada lagi keluhan tentang telur lalat atau makanan dingin dalam 30 ulasan berikutnya.",
+      "dasar_ulasan": [
+       "beli take away tapi pas sampai rumah mau diangetin di airfryer ada telur lalatnya",
+       "ayamnya udh dingin biasanya beli panas waktu disajikan"
+      ]
+     },
+     {
+      "prioritas": 3,
+      "aspek": "fasilitas",
+      "masalah": "Kurangnya tisu, sabun cuci tangan rusak, dan meja kecil menyebabkan antrean lama.",
+      "aksi": "Sediakan tisu dan sabun cuci tangan di setiap meja, serta tambahkan 2‑3 meja lipat portable untuk memperluas area duduk.",
+      "indikator": "Setiap meja memiliki tisu dan sabun, dan antrean menunggu tempat duduk berkurang menjadi kurang dari 5 menit.",
+      "dasar_ulasan": [
+       "tisu gak ada.. sabun cuci tangan rusak",
+       "Mejanya kecil2 aja buos..... Biar bisa nampung , waiting list nggak lama."
+      ]
+     },
+     {
+      "prioritas": 4,
+      "aspek": "lokasi",
+      "masalah": "Area parkir sempit, ruang makan kecil, dan petunjuk arah tidak jelas sehingga pelanggan kesulitan menemukan tempat.",
+      "aksi": "Pasang papan petunjuk arah di jalan utama dan buat area parkir sementara dengan keranjang atau tanda khusus; tambahkan satu set kursi dan meja tambahan di luar ruangan bila memungkinkan.",
+      "indikator": "Pelanggan melaporkan kemudahan menemukan lokasi dan parkir dalam 10 ulasan pertama setelah perbaikan.",
+      "dasar_ulasan": [
+       "Parkiran kurang luas, musholla sempit, tempat kurang bersih dan penataan terasa penuh"
+      ]
+     }
+    ],
+    "kekuatan": [
+     "kualitas: 70% ulasan positif menilai rasa ayam enak",
+     "harga: 66% ulasan positif menyebut harga masih worth it",
+     "lokasi: 58% ulasan positif menyukai akses motor dan area sekitar"
+    ],
+    "catatan_validasi": [
+     "aksi harga dibuang: tidak ada kutipan yang cocok dengan input"
+    ]
+   },
+   "model": "groq/openai/gpt-oss-120b",
+   "pesan": null
+  }
+ },
+ "Warung Makan Bakso - Sapen": {
+  "prioritas": [
+   {
+    "aspek": "kualitas",
+    "disebut": 196,
+    "negatif": 0.163,
+    "positif": 0.832,
+    "skor": 31.95,
+    "urutan": 1
+   },
+   {
+    "aspek": "pelayanan",
+    "disebut": 68,
+    "negatif": 0.221,
+    "positif": 0.779,
+    "skor": 15.03,
+    "urutan": 2
+   },
+   {
+    "aspek": "fasilitas",
+    "disebut": 79,
+    "negatif": 0.089,
+    "positif": 0.911,
+    "skor": 7.03,
+    "urutan": 3
+   },
+   {
+    "aspek": "harga",
+    "disebut": 55,
+    "negatif": 0.127,
+    "positif": 0.855,
+    "skor": 6.99,
+    "urutan": 4
+   },
+   {
+    "aspek": "lokasi",
+    "disebut": 21,
+    "negatif": 0.143,
+    "positif": 0.81,
+    "skor": 3.0,
+    "urutan": 5
+   }
+  ],
+  "rekomendasi": {
+   "status": "ok",
+   "isi": {
+    "ringkasan": "Warung Makan Bakso - Sapen mendapat banyak ulasan (198) dengan mayoritas pujian pada fasilitas, harga, dan kualitas, namun terdapat keluhan berulang tentang kualitas bakso, pelayanan lambat, kebersihan nampan, serta harga yang dianggap tidak sebanding dengan porsi.",
+    "aksi": [
+     {
+      "prioritas": 1,
+      "aspek": "kualitas",
+      "masalah": "Bakso sering dianggap kecil, keras, dan tidak berasa, serta porsi mie serta lauk lain tidak sesuai ekspektasi.",
+      "aksi": "Standarisasi ukuran dan berat bakso serta menyesuaikan resep agar teksturnya lebih lembut; beri label ukuran (misalnya kecil, sedang, besar) dan pastikan setiap porsi mengandung minimal 6 butir bakso.",
+      "indikator": "Setelah 2 minggu, 80% ulasan baru menyebut bakso terasa lembut dan ukuran sesuai standar.",
+      "dasar_ulasan": [
+       "Baksonya nggak enak, keras & tidak berasa (biasa makan bakso di Jabodetabek)",
+       "Baksonya kecil kecil cuma 4 biji, kalau ga pake apa (request ga lengkap karna ga tahu dan bihun)",
+       "Harga 15 rb baksonya cukup kecil. Seperti pentol. Bukan ideal bakso umumnya."
+      ]
+     },
+     {
+      "prioritas": 2,
+      "aspek": "pelayanan",
+      "masalah": "Staf sering bermain ponsel, tidak responsif, dan menunggu lama tanpa inisiatif, serta kasir memaksa penggunaan QRIS tanpa memberi kembalian.",
+      "aksi": "Buat jadwal shift dengan aturan tidak menggunakan ponsel saat melayani, latih staf untuk memberi update status pesanan tiap 10 menit, dan sediakan uang kembalian di kasir.",
+      "indikator": "Waktu tunggu rata‑rata turun menjadi <15 menit dan tidak ada keluhan tentang kasir selama 1 bulan.",
+      "dasar_ulasan": [
+       "karyawannya ada yang cuman main hp padahal kita udah nunggu kurang lebih 1 jam",
+       "kasir tidak berusaha cari cari uang kembalian malah nyuruh pakai Qris",
+       "pelayan laki2 ramah, sopan, gercep + penyajian makanan cukup cepat karena tidak - makanan tdk sesuai konten"
+      ]
+     },
+     {
+      "prioritas": 3,
+      "aspek": "fasilitas",
+      "masalah": "Nampan yang dipakai untuk antar pesanan kotor dan kipas angin tidak merata, membuat area makan terasa panas.",
+      "aksi": "Ganti nampan dengan yang mudah dibersihkan (misalnya plastik bersih) dan tambahkan kipas angin di setiap sudut ruang makan.",
+      "indikator": "Tidak ada keluhan tentang kebersihan nampan atau suhu ruang dalam 30 hari.",
+      "dasar_ulasan": [
+       "nampan yg di pakai antar pesanan sangat kotor",
+       "kekurangannya adalah kipas angin yang belum merata di setiap sudut"
+      ]
+     },
+     {
+      "prioritas": 4,
+      "aspek": "harga",
+      "masalah": "Porsi dianggap kecil dibandingkan harga, terutama bakso dan lauk tambahan seperti lontong.",
+      "aksi": "Tinjau kembali harga menu; turunkan harga bakso komplit atau tambahkan lebih banyak bakso per porsi, serta beri info porsi pada menu.",
+      "indikator": "Persentase ulasan negatif tentang harga turun di bawah 5% dalam 2 bulan.",
+      "dasar_ulasan": [
+       "Harga 15 rb baksonya cukup kecil",
+       "Harga baksonya relatif mahal untuk kualitas segitu",
+       "baksonya kecil kecil cuma 4 biji"
+      ]
+     },
+     {
+      "prioritas": 5,
+      "aspek": "lokasi",
+      "masalah": "Akses parkir sempit dan jalan tidak utama membuat pelanggan sulit menemukan atau memarkir kendaraan.",
+      "aksi": "Pasang papan petunjuk arah di jalan utama dan beri tanda parkir khusus di sisi utara yang lebih luas; beri info lokasi di media sosial.",
+      "indikator": "Tidak ada keluhan tentang parkir atau kesulitan menemukan lokasi selama 1 bulan.",
+      "dasar_ulasan": [
+       "Untuk mobil ada tempat di sisi sebelah utaranya, kalau mobil di depan tempat baksonya agak sulit/sempit",
+       "Meskipun tempatnya tidak di jalan utama, tapi warung bakso ini cukup"
+      ]
+     }
+    ],
+    "kekuatan": [
+     "kualitas: 83% ulasan positif menilai rasa dan tekstur bakso baik",
+     "fasilitas: 91% ulasan positif memuji kebersihan dan ruang yang luas",
+     "harga: 86% ulasan positif menyebut harga terjangkau",
+     "lokasi: 81% ulasan positif mengapresiasi lokasi yang nyaman"
+    ],
+    "catatan_validasi": []
+   },
+   "model": "groq/openai/gpt-oss-120b",
+   "pesan": null
+  }
+ },
+ "Gudeg Koyor Yu’Par Imogiri": {
+  "prioritas": [
+   {
+    "aspek": "kualitas",
+    "disebut": 46,
+    "negatif": 0.717,
+    "positif": 0.196,
+    "skor": 32.98,
+    "urutan": 1
+   },
+   {
+    "aspek": "harga",
+    "disebut": 33,
+    "negatif": 0.788,
+    "positif": 0.091,
+    "skor": 26.0,
+    "urutan": 2
+   },
+   {
+    "aspek": "pelayanan",
+    "disebut": 15,
+    "negatif": 0.8,
+    "positif": 0.2,
+    "skor": 12.0,
+    "urutan": 3
+   },
+   {
+    "aspek": "fasilitas",
+    "disebut": 6,
+    "negatif": 0.667,
+    "positif": 0.333,
+    "skor": 4.0,
+    "urutan": 4
+   },
+   {
+    "aspek": "lokasi",
+    "disebut": 6,
+    "negatif": 0.0,
+    "positif": 0.833,
+    "skor": 0.0,
+    "urutan": 5
+   }
+  ],
+  "rekomendasi": {
+   "status": "ok",
+   "isi": {
+    "ringkasan": "Mayoritas ulasan mengeluhkan kualitas gudeg, harga yang dianggap terlalu mahal, serta pelayanan dan fasilitas yang kurang jelas. Hanya lokasi yang mendapat pujian karena mudah ditemukan dan pemandangan sawah.",
+    "aksi": [
+     {
+      "prioritas": 1,
+      "aspek": "kualitas",
+      "masalah": "Rasa dan tekstur gudeg koyor tidak sesuai harapan, ada bau tidak sedap pada nasi, serta krecek yang terasa apek.",
+      "aksi": "Ubah resep gudeg dengan memastikan daging sapi bersih, hindari lemak berlebih, dan perbaiki kebersihan nasi serta krecek; lakukan uji rasa harian sebelum disajikan.",
+      "indikator": "Setiap hari cek 10 porsi gudeg, pastikan tidak ada bau tidak sedap dan 90% pelanggan memberi nilai rasa ≥4 dari 5.",
+      "dasar_ulasan": [
+       "pertama lihat postingan gudeg koyor sangat tertarik,,,kita coba gudeg koyor,,jd biasa gudeg arep plus pilihan lauk telur ayam krecek sudah biasa kita coba koyor tetapi kecewa ternyata koyor tidak seperti yg kita bayangkan,,,yg namanya koyor ya bagian dr daging sapi yg ada lemak dan uratnya jd rasa dan texturnya berasa,,yg ini ternyata cuma gajih/sandunglamur mendingan,,,yg ini gajih melulu gak berasa makan sapi,,,,kecewa",
+       "beli disini pas sepi kondisi , nasi ambil tapi nasi sudah bau, pas buka termos nasi, langsung kecium baunya."
+      ]
+     },
+     {
+      "prioritas": 2,
+      "aspek": "harga",
+      "masalah": "Harga dianggap tidak sebanding dengan porsi dan kualitas, serta terdapat kebingungan pada perhitungan total pembayaran.",
+      "aksi": "Buat menu harga yang transparan dengan menampilkan daftar harga lengkap di papan atau menu cetak, serta standar porsi yang konsisten; beri diskon kecil untuk pembelian paket keluarga.",
+      "indikator": "Setelah perubahan, minimal 70% ulasan menyebut harga jelas dan wajar dalam 1 bulan.",
+      "dasar_ulasan": [
+       "Kesini krn kemakan iklan, berdua gudeg koyor(2 koyoran kecil) mercon kikil (bs diitung kikilnya kebanyakn tempe) teh 2 n krupuk telur 1 totalnya 91.000 n 2rb (tanpa dikasih nota sama kasirnya).. Utk saya pribadi harga kemahalan utk daerah selatan jogja dgn porsi segitu..",
+       "T4 bersih nyaman view sawah syahdu. Sayangnya hitungan makanane g jelas. Hanya ambil petai gudeg dan sambal ati aja 35k , terlalu mahal buat jualan dia area selatan jogja."
+      ]
+     },
+     {
+      "prioritas": 3,
+      "aspek": "pelayanan",
+      "masalah": "Antrian lama, informasi hitungan harga tidak diberikan, dan kasir sering salah menghitung total pembayaran.",
+      "aksi": "Latih staf kasir selama 2 hari tentang cara menghitung total, beri lembar cek harga per porsi, dan pasang papan antrean dengan perkiraan waktu tunggu.",
+      "indikator": "Waktu tunggu rata-rata turun menjadi ≤15 menit dan tidak ada keluhan hitung harga selama 1 minggu.",
+      "dasar_ulasan": [
+       "Gk recommended pelayanannya. Antri berjam2 tidak d infokan yg habis apa saja.",
+       "Serius, tadi baru suami yang maju ke kasir, pas aku dan anakku mau maju tiba2 udah ada totalan 72.500. Padahal ak makan nasi dan sayur krecek san pete, suami gudeg koyor anakku nasi, tempe dan telur aja minum satu total 72.500."
+      ]
+     },
+     {
+      "prioritas": 4,
+      "aspek": "fasilitas",
+      "masalah": "Kebersihan dan kenyamanan area makan tidak konsisten, serta waktu buka yang tidak sesuai jadwal sehingga menimbulkan antrian.",
+      "aksi": "Terapkan jadwal pembersihan rutin setiap jam, pasang tanda jam buka yang jelas, dan sediakan tempat duduk tambahan untuk mengurangi kepadatan.",
+      "indikator": "Setelah 2 minggu, tidak ada keluhan tentang kebersihan atau jam buka dalam ulasan baru.",
+      "dasar_ulasan": [
+       "T4 bersih nyaman view sawah syahdu. Sayangnya hitungan makanane g jelas. Hanya ambil petai gudeg dan sambal ati aja 35k , terlalu mahal buat jualan dia area selatan jogja. Untuk minumnya lama nunggunya.",
+       "kalo kalian dari arah mangunan atau pantai gunung kidul jangan lupa mampir, makan disini viewnya sawah, harga menurut saya lumayan mahal untuk gudeg koyor ikan telur saja di bandrol 33.000 tapi rasa no fail, enak dan pas di lidah saya yaa. datang jam setengah 5 sudah buka dan sudah ada 2 meja yang habis makan, padahal di riview baru buka jam 5 sore."
+      ]
+     }
+    ],
+    "kekuatan": [
+     "lokasi: banyak ulasan menilai lokasi mudah ditemukan dan pemandangan sawah yang menyenangkan"
+    ],
+    "catatan_validasi": []
+   },
+   "model": "groq/openai/gpt-oss-120b",
+   "pesan": null
+  }
+ },
+ "Rocket Chicken Nangka": {
+  "prioritas": [
+   {
+    "aspek": "pelayanan",
+    "disebut": 25,
+    "negatif": 0.72,
+    "positif": 0.28,
+    "skor": 18.0,
+    "urutan": 1
+   },
+   {
+    "aspek": "kualitas",
+    "disebut": 25,
+    "negatif": 0.48,
+    "positif": 0.52,
+    "skor": 12.0,
+    "urutan": 2
+   },
+   {
+    "aspek": "fasilitas",
+    "disebut": 13,
+    "negatif": 0.615,
+    "positif": 0.385,
+    "skor": 8.0,
+    "urutan": 3
+   },
+   {
+    "aspek": "harga",
+    "disebut": 7,
+    "negatif": 0.286,
+    "positif": 0.714,
+    "skor": 2.0,
+    "urutan": 4
+   }
+  ],
+  "rekomendasi": {
+   "status": "ok",
+   "isi": {
+    "ringkasan": "Rocket Chicken Nangka mendapat banyak ulasan negatif, terutama tentang pelayanan, kualitas, dan fasilitas. Banyak pelanggan mengeluhkan sikap staf, makanan tidak fresh, serta kebersihan yang buruk. Meskipun harga dianggap terjangkau, masalah layanan dan mutu tetap menjadi perhatian utama.",
+    "aksi": [
+     {
+      "prioritas": 1,
+      "aspek": "pelayanan",
+      "masalah": "pelayanan karyawan sering tidak ramah dan tidak membantu pelanggan",
+      "aksi": "Sediakan pelatihan singkat bagi staf tentang sopan santun dan cara menangani pelanggan, serta tetapkan prosedur standar layanan di setiap shift",
+      "indikator": "Jumlah pelanggan yang melaporkan pelayanan memuaskan meningkat 30% dalam 4 minggu",
+      "dasar_ulasan": [
+       "Pelayanan sangat buruk, mba nya bad attitude. Sy langganan disitu tp sore ini sangat mengecewakan. Sy sudah sabar antri. Sampai antrian sy sudah di layani, sy bayar uang 100rb pelayannya bilang tdk ada kembalian bu silahkan ibu tuker uang nya dl atau bisa sy lewati antriannya. Nanti kalo sudah ada kembalian baru sy transaksikan 😢 masa iya yg beli suruh cari tukeran uang. Dan cara ngmg nya ga ngenakin bgt. Kalo jualan ki ra yo siap duit cilik to mba"
+      ]
+     },
+     {
+      "prioritas": 2,
+      "aspek": "kualitas",
+      "masalah": "makanan sering tidak fresh dan rasa tidak konsisten",
+      "aksi": "Lakukan audit kualitas bahan baku setiap hari dan tetapkan standar suhu penyimpanan serta waktu penyajian",
+      "indikator": "Persentase pelanggan yang menilai makanan fresh naik 25% setelah audit",
+      "dasar_ulasan": [
+       "Beli ayam utuh nya tapi udah ga fresh sama sekali, warna daging sudah membiru dan berbau sangat tidak enak. Di bagian paha atas bolong bolong ntah karna ditusuk tusuk atau sisa hewan melata. Mohon maaf tapi ini sangat tidak layak🙏"
+      ]
+     },
+     {
+      "prioritas": 3,
+      "aspek": "fasilitas",
+      "masalah": "kebersihan meja dan area makan tidak terjaga",
+      "aksi": "Terapkan jadwal pembersihan rutin setiap 2 jam dan beri pelatihan kebersihan kepada staf",
+      "indikator": "Jumlah keluhan kebersihan turun 40% dalam 3 minggu",
+      "dasar_ulasan": [
+       "didalam nasi ada rambutnya bikin gak selera makan 🤮 lain kali lebih teliti lagi mba kebersihannya"
+      ]
+     },
+     {
+      "prioritas": 4,
+      "aspek": "harga",
+      "masalah": "pelanggan bingung dengan penamaan paket dan harga yang tidak konsisten",
+      "aksi": "Perbarui menu dengan penamaan paket yang jelas dan sertakan harga di setiap item, serta beri pelatihan kepada staf tentang penjelasan menu",
+      "indikator": "Jumlah pelanggan yang mengeluhkan kebingungan harga turun 30% dalam 2 minggu",
+      "dasar_ulasan": [
+       "Konsepnya membangongkan. Kalau kita ngomongnya beli paket rocket 1 (sayap+nasi+saus+es teh )harga 10ribu Tapi Kalau ngomong beli nasi+ sayap+ saus keju jadinya 18rbu tanpa minum. Saran,kalau beli dirocket baca baik2 menunya. Pesan yg paket saja. Isinya sama, beda penyebutan saja harganya jadi berbeda."
+      ]
+     }
+    ],
+    "kekuatan": [
+     "harga: banyak ulasan menilai harganya terjangkau"
+    ],
+    "catatan_validasi": []
+   },
+   "model": "groq/openai/gpt-oss-20b",
+   "pesan": null
+  }
+ },
+ "Pecel Lele Lebay Kotagede(ꦥꦼꦕꦼꦭ꧀ꦭꦺꦭꦺꦊꦧꦪ꧀ꦏꦺꦴꦠꦒꦺꦣꦺ)": {
+  "prioritas": [
+   {
+    "aspek": "kualitas",
+    "disebut": 36,
+    "negatif": 0.444,
+    "positif": 0.556,
+    "skor": 15.98,
+    "urutan": 1
+   },
+   {
+    "aspek": "pelayanan",
+    "disebut": 16,
+    "negatif": 0.875,
+    "positif": 0.125,
+    "skor": 14.0,
+    "urutan": 2
+   },
+   {
+    "aspek": "fasilitas",
+    "disebut": 12,
+    "negatif": 0.833,
+    "positif": 0.167,
+    "skor": 10.0,
+    "urutan": 3
+   },
+   {
+    "aspek": "harga",
+    "disebut": 18,
+    "negatif": 0.389,
+    "positif": 0.611,
+    "skor": 7.0,
+    "urutan": 4
+   }
+  ],
+  "rekomendasi": {
+   "status": "ok",
+   "isi": {
+    "ringkasan": "Ulasan pelanggan Pecel Lele Lebay Kotagede menunjukkan kepuasan terbatas, dengan banyak keluhan tentang kualitas makanan, pelayanan, dan kebersihan tempat. Meskipun harga mendapat pujian sebagian, sebagian besar pengunjung merasa nilai yang dibayar tidak sebanding dengan rasa dan kondisi warung.",
+    "aksi": [
+     {
+      "prioritas": 1,
+      "aspek": "kualitas",
+      "masalah": "Makanan dianggap kurang matang, ada darah pada daging, dan rasa tidak sesuai ekspektasi yang ditampilkan di media sosial.",
+      "aksi": "Terapkan standar memasak dengan memeriksa suhu internal daging dan lakukan pelatihan singkat bagi koki tentang teknik penggorengan yang tepat; cek setiap piring sebelum disajikan.",
+      "indikator": "Tidak ada lagi keluhan tentang darah pada daging atau rasa yang tidak sesuai dalam ulasan selama satu bulan ke depan.",
+      "dasar_ulasan": [
+       "Baru pertama kali nemu pecel lele yg langsung bikin bad mood, pertama datang liat harganya bintang 5(aka mahal) kirain paketan lauk udah sama nasi+sambal, ternyata harganya sendiri2, msh positif thinking kalau bakalan dapet lauknya bakal enak, tp pas dateng ternyata lelenya gorengnya kaya orang msh belajaran, dagingnya masih kyk ada darah2nya, terus bagian jeroannya jg ga bersih.",
+       "Gini nih, kalau viral nya jalur endors. Kualitas masakan sama yg videonya seliweran di tiktok ga sesuai. Lagian mahal coy untuk rasa yg bisa dibilang B aja."
+      ]
+     },
+     {
+      "prioritas": 2,
+      "aspek": "pelayanan",
+      "masalah": "Staf dianggap tidak ramah, lambat melayani, dan sering sibuk dengan ponsel sehingga menunggu lama.",
+      "aksi": "Buat jadwal shift dengan minimal dua staf aktif di area layanan, matikan ponsel pribadi selama jam kerja, dan beri pelatihan singkat tentang sikap ramah serta prosedur pencatatan pesanan yang cepat.",
+      "indikator": "Waktu tunggu rata-rata turun menjadi kurang dari 10 menit dan tidak ada lagi keluhan tentang staf yang main hp dalam 30 hari.",
+      "dasar_ulasan": [
+       "Pelayanan yg sangat mengecewakan .. Pelayan nya gak ramah , ribet , buat notalin di kasir aja lama bgt cari kertas pesanan nya ,padahal kondsi warung sepi pembeli aja dg 4 karyawan malah ada yg masih sibuk mainan hp ,ada yg ngegame yg sampe sy menjadi pembeli harus nunggu pelayan slesai scrol hp ngegame .",
+       "Untuk pelayanan sungguh2 membuat kecewa, Saya datang pada saat itu tidak terlalu sekali biasa saja untuk staff yg bekerja ada 5 orang pada waktu itu untuk makanan yg saya pesan sangat luamaaaa banget menunggunya dan minuman yg lupa dibuatkan permintaan maaf sama sekali parah"
+      ]
+     },
+     {
+      "prioritas": 3,
+      "aspek": "fasilitas",
+      "masalah": "Tempat dianggap kotor, pencahayaan remang-remang, dan meja serta kursi tidak dibersihkan secara rutin.",
+      "aksi": "Jadwalkan pembersihan menyeluruh setiap jam, ganti lampu dengan bohlam terang, dan sediakan lap bersih serta desinfektan untuk membersihkan meja setelah setiap pelanggan.",
+      "indikator": "Tidak ada lagi keluhan tentang kebersihan atau pencahayaan dalam ulasan selama dua minggu berturut‑turut.",
+      "dasar_ulasan": [
+       "Tempatnya tolong dikondisikan dong😭😭 kotor bgtt huhu, saran aja ya kebersihan nomer 1, di sapu pel wajib bgtt, wastafel juga di lap udh jaringlabalaba, kebersihan dapur penting bgtt!!",
+       "Meja tidak segera di bersihkan saat para pembeli sudah selesai makan, menunggu sejam rasa makanan , mohon diperbaiki untuk karyawannya agar lebih baik."
+      ]
+     },
+     {
+      "prioritas": 4,
+      "aspek": "harga",
+      "masalah": "Pelanggan merasa harga terlalu mahal dibandingkan rasa dan kondisi tempat.",
+      "aksi": "Tinjau kembali menu paket, sesuaikan porsi atau bahan agar sebanding dengan harga, dan beri promo diskon kecil pada hari tertentu untuk menarik persepsi nilai.",
+      "indikator": "Persentase ulasan negatif tentang harga turun di bawah 20% dalam satu bulan.",
+      "dasar_ulasan": [
+       "Sambal gimmick doang tapi rasanya ga enak, harganya termasuk mahal kalau dinilai dari rasa dan tempatnya yg kotor seadanya."
+      ]
+     }
+    ],
+    "kekuatan": [
+     "harga: 61% ulasan menyatakan harga terjangkau atau wajar",
+     "kualitas: 56% ulasan positif tentang rasa dan kualitas makanan"
+    ],
+    "catatan_validasi": []
+   },
+   "model": "groq/openai/gpt-oss-120b",
+   "pesan": null
+  }
+ }
+}
